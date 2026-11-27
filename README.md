@@ -1,6 +1,6 @@
 # 이근화 포트폴리오
 
-https://geunhwa37.github.io
+https://geunhwa37.github.io/portpolio/
 
 [magicuidesign/portfolio](https://github.com/magicuidesign/portfolio) 템플릿(MIT)을 바탕으로 만든 개인 포트폴리오입니다.
 Next.js 16, Tailwind CSS 4를 사용하며 정적 파일로 내보내 GitHub Pages에 배포합니다.

@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { DATA } from "@/data/resume";
+import { asset } from "@/lib/base-path";
 
 type Project = (typeof DATA.projects)[number];
 
@@ -18,7 +19,7 @@ export function ProjectMedia({ project }: { project: Project }) {
             className={`${frame} relative aspect-[9/19] sm:aspect-auto sm:h-[210px]`}
           >
             <img
-              src={image.src}
+              src={asset(image.src)}
               alt={image.alt}
               className="absolute inset-0 size-full object-contain"
             />
@@ -34,7 +35,7 @@ export function ProjectMedia({ project }: { project: Project }) {
         {images.map((image) => (
           <div key={image.src} className={`${frame} relative aspect-[16/9]`}>
             <img
-              src={image.src}
+              src={asset(image.src)}
               alt={image.alt}
               className="absolute inset-0 size-full object-cover"
             />
@@ -48,7 +49,7 @@ export function ProjectMedia({ project }: { project: Project }) {
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
       <div className={`${frame} relative aspect-[16/10] sm:col-span-3`}>
         <img
-          src={images[0].src}
+          src={asset(images[0].src)}
           alt={images[0].alt}
           className="absolute inset-0 size-full object-cover object-top"
         />

@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { DATA } from "@/data/resume";
+import { asset } from "@/lib/base-path";
 import Link from "next/link";
 
 /** 프로젝트 카드 목록. 홈과 /projects 에서 같이 씁니다. */
@@ -14,7 +15,7 @@ export function ProjectList() {
           >
             <div className="relative aspect-[2/1] border-b border-border bg-muted">
               <img
-                src={project.brief.cover}
+                src={asset(project.brief.cover)}
                 alt={`${project.title} 화면`}
                 className="absolute inset-0 size-full object-cover object-top"
               />

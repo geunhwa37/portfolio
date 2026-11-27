@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Markdown from "react-markdown";
 import { DATA } from "@/data/resume";
 import { ProjectMedia } from "@/components/project-media";
+import { asset } from "@/lib/base-path";
 
 /**
  * PDF 저장용 페이지. 표지 1쪽 + 프로젝트마다 1쪽으로 구성합니다.
@@ -218,7 +219,7 @@ export default function PrintPage() {
               >
                 <div className="relative aspect-[2/1] border-b border-border bg-muted">
                   <img
-                    src={project.brief.cover}
+                    src={asset(project.brief.cover)}
                     alt={`${project.title} 화면`}
                     className="absolute inset-0 size-full object-cover object-top"
                   />

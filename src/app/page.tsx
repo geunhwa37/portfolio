@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ProjectList } from "@/components/project-list";
 import { DATA } from "@/data/resume";
+import { asset } from "@/lib/base-path";
 import Markdown from "react-markdown";
 
 const stripProtocol = (url: string) => url.replace(/^https?:\/\//, "");
@@ -29,7 +30,7 @@ export default function Page() {
         </div>
         <Avatar className="order-1 size-24 flex-none rounded-full border md:order-2 md:size-28">
           {DATA.avatarUrl ? (
-            <AvatarImage alt={DATA.name} src={DATA.avatarUrl} />
+            <AvatarImage alt={DATA.name} src={asset(DATA.avatarUrl)} />
           ) : null}
           <AvatarFallback className="text-xl font-semibold text-muted-foreground">
             {DATA.initials}

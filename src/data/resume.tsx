@@ -250,7 +250,7 @@ export const DATA = {
   name: "이근화",
   initials: "근화",
   // 배포 주소가 정해지면 .env 의 NEXT_PUBLIC_SITE_URL 로 지정하세요.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://geunhwa37.github.io",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://geunhwa37.github.io/portpolio",
   role: "Backend · Infra Developer",
   description:
     "API부터 배포 파이프라인까지, 서비스가 실제로 돌아가는 구간을 직접 만드는 백엔드 개발자입니다.",

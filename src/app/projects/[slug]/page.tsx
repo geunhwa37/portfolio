@@ -1,5 +1,6 @@
 import { DATA } from "@/data/resume";
 import { ProjectMedia } from "@/components/project-media";
+import { asset } from "@/lib/base-path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -30,7 +31,7 @@ export async function generateMetadata({
       title: project.title,
       description: project.brief.overview,
       type: "article",
-      images: [{ url: project.brief.cover }],
+      images: [{ url: `${DATA.url}${project.brief.cover}` }],
     },
   };
 }
@@ -90,7 +91,7 @@ export default async function ProjectPage({
         <ProjectMedia project={project} />
         {project.video && (
           <a
-            href={project.video}
+            href={asset(project.video)}
             target="_blank"
             rel="noopener noreferrer"
             className="w-fit text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
