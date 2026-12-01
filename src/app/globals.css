@@ -1214,3 +1214,78 @@ html {
     break-inside: avoid;
   }
 }
+.awards-list {
+  max-width: 900px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.award-item {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 26px 28px;
+  border: 1px solid var(--portfolio-line);
+  border-radius: 12px;
+  background: var(--portfolio-surface);
+}
+.award-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  color: var(--portfolio-accent);
+  background: var(--background);
+  border-radius: 50%;
+}
+.award-copy {
+  flex: 1;
+}
+.award-copy h3 {
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.6;
+  letter-spacing: -0.4px;
+}
+.award-copy p {
+  color: var(--portfolio-muted);
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 5px;
+}
+.award-date {
+  color: var(--portfolio-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .award-item {
+    padding: 22px 18px;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .award-icon {
+    width: 38px;
+    height: 38px;
+  }
+  .award-icon svg {
+    width: 21px;
+  }
+  .award-copy {
+    flex-basis: calc(100% - 52px);
+  }
+  .award-copy h3 {
+    font-size: 17px;
+  }
+  .award-copy p {
+    font-size: 13px;
+  }
+  .award-date {
+    padding-left: 52px;
+    font-size: 12px;
+  }
+}

@@ -21,6 +21,7 @@ import {
   Radio,
   Activity,
   GraduationCap,
+  Trophy,
   Check,
   Copy,
 } from "lucide-react";
@@ -321,6 +322,28 @@ export default function Page() {
             <button onClick={() => setFilter(null)}>모든 프로젝트 보기</button>
           </div>
         )}
+      </section>
+      <section
+        id="awards"
+        className="awards-section content-container section-space"
+      >
+        <motion.h2 {...reveal} className="section-title">
+          Awards
+        </motion.h2>
+        <div className="awards-list">
+          {DATA.awards.map((award) => (
+            <article key={award.title} className="award-item">
+              <span className="award-icon">
+                <Trophy size={25} aria-hidden="true" />
+              </span>
+              <div className="award-copy">
+                <h3>{award.title}</h3>
+                <p>{award.organization}</p>
+              </div>
+              {award.date && <span className="award-date">{award.date}</span>}
+            </article>
+          ))}
+        </div>
       </section>
       <section
         id="education"

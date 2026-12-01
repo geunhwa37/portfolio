@@ -83,8 +83,14 @@ const projects: Project[] = [
       cover: "/projects/runway/recommended-course.png",
       layout: "phones",
       images: [
-        { src: "/projects/runway/recommended-course.png", alt: "추천 코스 화면" },
-        { src: "/projects/runway/pace-plan.png", alt: "구간별 페이스 플랜 화면" },
+        {
+          src: "/projects/runway/recommended-course.png",
+          alt: "추천 코스 화면",
+        },
+        {
+          src: "/projects/runway/pace-plan.png",
+          alt: "구간별 페이스 플랜 화면",
+        },
         { src: "/projects/runway/watch-coaching.png", alt: "워치 코칭 화면" },
         { src: "/projects/runway/group-run.png", alt: "그룹런 화면" },
       ],
@@ -139,15 +145,28 @@ const projects: Project[] = [
     dates: "2026.08 – 2026.09",
     team: "6인",
     role: "백엔드 (FastAPI)",
-    technologies: ["Python", "FastAPI", "Neo4j", "Vector Index", "pytest", "Docker"],
+    technologies: [
+      "Python",
+      "FastAPI",
+      "Neo4j",
+      "Vector Index",
+      "pytest",
+      "Docker",
+    ],
     brief: {
       overview:
         "여러 언론사의 기사를 사건 단위로 묶어 지식 그래프로 탐색하는 뉴스 서비스입니다. Spring Boot · FastAPI · AI Worker 세 부분 중, 그래프 적재와 추천 계산을 담당하는 FastAPI 서비스를 처음부터 만들었습니다.",
       cover: "/projects/starlight/today-trends.png",
       layout: "wide",
       images: [
-        { src: "/projects/starlight/today-trends.png", alt: "오늘의 트렌드 그래프 화면" },
-        { src: "/projects/starlight/presentation-kg-merge.png", alt: "같은 사건을 하나로 합치는 과정 (팀 발표 자료)" },
+        {
+          src: "/projects/starlight/today-trends.png",
+          alt: "오늘의 트렌드 그래프 화면",
+        },
+        {
+          src: "/projects/starlight/presentation-kg-merge.png",
+          alt: "같은 사건을 하나로 합치는 과정 (팀 발표 자료)",
+        },
       ],
       stats: [
         { value: "71 / 79", label: "FastAPI 서비스 커밋" },
@@ -192,14 +211,26 @@ const projects: Project[] = [
     dates: "2026.07 – 2026.08",
     team: "7인",
     role: "백엔드 (Spring Boot)",
-    technologies: ["Java 21", "Spring Boot", "JPA", "MySQL", "Flyway", "MQTT", "SSE", "JWT"],
+    technologies: [
+      "Java 21",
+      "Spring Boot",
+      "JPA",
+      "MySQL",
+      "Flyway",
+      "MQTT",
+      "SSE",
+      "JWT",
+    ],
     brief: {
       overview:
         "아파트 단지를 자율 순찰하는 로봇과 관리자용 관제 웹입니다. Frontend · Backend · IoT · AI 네 파트 중 백엔드에서, 로봇과 서버가 만나는 MQTT·REST 구간을 맡았습니다.",
       cover: "/projects/roki/zone-editor-desktop.png",
       layout: "side",
       images: [
-        { src: "/projects/roki/zone-editor-desktop.png", alt: "구역과 순찰 경로를 등록하는 관제 웹 화면" },
+        {
+          src: "/projects/roki/zone-editor-desktop.png",
+          alt: "구역과 순찰 경로를 등록하는 관제 웹 화면",
+        },
       ],
       stats: [
         { value: "2종", label: "인증 (관리자 JWT · 로봇 토큰)" },
@@ -250,7 +281,8 @@ export const DATA = {
   name: "이근화",
   initials: "근화",
   // 배포 주소가 정해지면 .env 의 NEXT_PUBLIC_SITE_URL 로 지정하세요.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://geunhwa37.github.io/portfolio",
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://geunhwa37.github.io/portfolio",
   role: "Backend · Infra Developer",
   description:
     "API부터 배포 파이프라인까지, 서비스가 실제로 돌아가는 구간을 직접 만드는 백엔드 개발자입니다.",
@@ -261,11 +293,26 @@ export const DATA = {
   skills: [
     {
       category: "Backend",
-      items: ["Java", "Spring Boot", "JPA", "Python", "FastAPI", "JWT", "MQTT", "SSE"],
+      items: [
+        "Java",
+        "Spring Boot",
+        "JPA",
+        "Python",
+        "FastAPI",
+        "JWT",
+        "MQTT",
+        "SSE",
+      ],
     },
     {
       category: "Data",
-      items: ["Neo4j (Cypher · Vector Index)", "MySQL", "PostgreSQL", "Redis", "Flyway"],
+      items: [
+        "Neo4j (Cypher · Vector Index)",
+        "MySQL",
+        "PostgreSQL",
+        "Redis",
+        "Flyway",
+      ],
     },
     {
       category: "Infra",
@@ -292,6 +339,28 @@ export const DATA = {
     email: EMAIL,
     social,
   },
+  awards: [
+    {
+      title: "특화 프로젝트 우수상 (1위)",
+      organization: "삼성 청년 SW·AI 아카데미 (SSAFY)",
+      date: "2026.09.28",
+    },
+    {
+      title: "공통 프로젝트 우수상 (2위)",
+      organization: "삼성 청년 SW·AI 아카데미 (SSAFY)",
+      date: "2026",
+    },
+    {
+      title: "미래내일 일경험 우수사례 공모전 우수상",
+      organization: "고용노동부 · 고용노동부 장관상",
+      date: "2025.11.24",
+    },
+    {
+      title: "현대해상 기업 연계 프로젝트 최종발표회 대상",
+      organization: "의료광고 위험 탐지 · AI 모니터링 시스템",
+      date: "",
+    },
+  ],
   education: [
     {
       school: "삼성 청년 SW·AI 아카데미 (SSAFY) 15기",

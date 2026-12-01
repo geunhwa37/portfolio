@@ -7,6 +7,7 @@ const sections = [
   ["hero", "Home"],
   ["skills", "Skills"],
   ["projects", "Projects"],
+  ["awards", "Awards"],
   ["education", "Education"],
 ];
 export default function Navbar() {
