@@ -1,74 +1,129 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
-  ArrowDown,
   ArrowUpRight,
+  ChevronDown,
+  Github,
+  Mail,
+  FileText,
+  Code2,
+  Database,
+  Container,
+  Coffee,
+  Network,
+  Terminal,
+  Workflow,
+  Cloud,
+  Layers,
+  ShieldCheck,
+  Radio,
+  Activity,
+  GraduationCap,
   Check,
   Copy,
-  GitBranch,
-  Server,
-  ShieldCheck,
-  Workflow,
 } from "lucide-react";
 import Link from "next/link";
 import Markdown from "react-markdown";
 import { DATA } from "@/data/resume";
 import { asset } from "@/lib/base-path";
 
-const stages = [
-  {
-    name: "COMMIT",
-    title: "변경된 영역부터 확인합니다.",
-    body: "RunWay에서는 다섯 영역의 변경을 판별해 필요한 검사만 실행하도록 CI를 구성했습니다.",
-    icon: GitBranch,
-  },
-  {
-    name: "BUILD",
-    title: "각 영역에 맞는 빌드 환경.",
-    body: "빌드 도구가 다른 영역을 위해 전용 에이전트를 분리하고, 영역별 검사 결과를 MR에서 확인할 수 있게 했습니다.",
-    icon: Workflow,
-  },
-  {
-    name: "DEPLOY",
-    title: "교체 전후의 상태를 확인합니다.",
-    body: "Docker Compose로 이미지를 교체하고 readiness 검사를 거쳐 새 버전이 준비되었는지 확인합니다.",
-    icon: Server,
-  },
-  {
-    name: "RECOVER",
-    title: "실패한 다음까지 설계합니다.",
-    body: "상태 검사를 통과하지 못하면 이전 이미지로 복구합니다. 백업도 임시 컨테이너에 실제로 복원해 검증했습니다.",
-    icon: ShieldCheck,
-  },
-];
+function SkillIcon({ name }: { name: string }) {
+  const Icon = /Java|JUnit/.test(name)
+    ? Coffee
+    : /SQL|Neo4j|Redis|Flyway/.test(name)
+      ? Database
+      : /Docker/.test(name)
+        ? Container
+        : /Jenkins|GitLab/.test(name)
+          ? Workflow
+          : /AWS/.test(name)
+            ? Cloud
+            : /MQTT|SSE|Nginx/.test(name)
+              ? Network
+              : /JWT/.test(name)
+                ? ShieldCheck
+                : /Prometheus|Grafana|Loki/.test(name)
+                  ? Activity
+                  : /Python|FastAPI|pytest/.test(name)
+                    ? Terminal
+                    : /JPA/.test(name)
+                      ? Layers
+                      : /Jira/.test(name)
+                        ? Radio
+                        : Code2;
+  return <Icon size={25} strokeWidth={1.8} aria-hidden="true" />;
+}
+
+function SocialLinks() {
+  return (
+    <div className="social-links">
+      <a
+        href={DATA.contact.social.GitHub.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub 프로필"
+        title="GitHub"
+      >
+        <Github />
+      </a>
+      <a
+        href={`mailto:${DATA.contact.email}`}
+        aria-label="이메일 보내기"
+        title={DATA.contact.email}
+      >
+        <Mail />
+      </a>
+      <Link href="/print" aria-label="PDF 이력서" title="PDF 이력서">
+        <FileText />
+      </Link>
+    </div>
+  );
+}
 
 export default function Page() {
-  const [stage, setStage] = useState(0);
-  const [selected, setSelected] = useState("runway");
-  const [filter, setFilter] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const reduceMotion = useReducedMotion();
-  const project = DATA.projects.find((item) => item.slug === selected)!;
-  const matches = (technology: string, technologies: readonly string[]) =>
-    technologies.some((item) =>
-      item.toLowerCase().includes(technology.split(" (")[0].toLowerCase()),
-    );
-  const visibleProjects = DATA.projects.filter(
-    (item) => !filter || matches(filter, item.technologies),
+  const [typed, setTyped] = useState(0);
+  const [filter, setFilter] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
+  const sentence = "서비스가 계속 작동하는 방법을 고민합니다.";
+  useEffect(() => {
+    if (reduceMotion) return;
+    let count = 0;
+    const timer = setInterval(() => {
+      count += 1;
+      setTyped(count);
+      if (count >= sentence.length) clearInterval(timer);
+    }, 95);
+    return () => clearInterval(timer);
+  }, [reduceMotion, sentence.length]);
+  const reveal = {
+    initial: { opacity: 0, y: reduceMotion ? 0 : 24 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.1 },
+    transition: { duration: reduceMotion ? 0 : 0.65 },
+  };
+  const projects = DATA.projects.filter(
+    (project) =>
+      !filter ||
+      project.technologies.some((technology) =>
+        technology.toLowerCase().includes(filter.split(" (")[0].toLowerCase()),
+      ),
   );
   const chooseSkill = (skill: string) => {
-    const next = filter === skill ? null : skill;
-    setFilter(next);
-    const match = DATA.projects.find(
-      (item) => !next || matches(next, item.technologies),
-    );
-    if (match) setSelected(match.slug);
+    setFilter(filter === skill ? null : skill);
     document
       .getElementById("projects")
       ?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth" });
   };
+  const toggleProject = (slug: string) =>
+    setExpanded((items) =>
+      items.includes(slug)
+        ? items.filter((item) => item !== slug)
+        : [...items, slug],
+    );
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(DATA.contact.email);
@@ -78,322 +133,232 @@ export default function Page() {
       window.location.href = `mailto:${DATA.contact.email}`;
     }
   };
-  const reveal = {
-    initial: { opacity: 0, y: reduceMotion ? 0 : 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.12 },
-    transition: { duration: reduceMotion ? 0 : 0.6 },
-  };
-
   return (
     <main className="portfolio-home">
-      <section className="pf-hero pf-container" id="hero">
-        <div className="pf-hero-meta">
-          <span>
-            <i /> BACKEND & INFRASTRUCTURE
-          </span>
-          <span>API → DELIVERY → OPERATIONS</span>
+      <section id="hero" className="intro-hero">
+        <div className="hero-wordfield" aria-hidden="true">
+          <span>DEVELOPER</span>
+          <span>INFRA</span>
+          <span>API</span>
+          <span>BACKEND</span>
         </div>
-        <motion.div {...reveal} className="pf-hero-copy">
-          <p className="pf-eyebrow">이근화 · DEVELOPER PORTFOLIO</p>
-          <h1>
-            Built to run.
-            <br />
-            <span>Ready for</span>
-            <br className="pf-mobile-break" />
-            <span> what’s next.</span>
-          </h1>
-          <div className="pf-hero-bottom">
-            <p>
-              코드가 서비스가 되는 과정.
-              <br />
-              API부터 배포, 그리고 안정적인 운영까지 만듭니다.
-            </p>
-            <a className="pf-round-link" href="#projects">
-              프로젝트 살펴보기 <ArrowDown size={18} />
-            </a>
+        <motion.div {...reveal} className="intro-identity">
+          <p className="gradient-text">Backend & Infra Developer</p>
+          <h1>{DATA.name}</h1>
+          <div className="intro-contact">
+            <span>CONTACT</span>
+            <SocialLinks />
           </div>
         </motion.div>
-        <div className="pf-pipeline" aria-label="RunWay 배포 파이프라인 탐색">
-          <div className="pf-pipeline-top">
-            <span>HOW I BUILD / RUNWAY</span>
-            <span>단계를 눌러 살펴보세요 ↗</span>
-          </div>
-          <div className="pf-stage-track">
-            {stages.map((item, i) => (
-              <button
-                key={item.name}
-                type="button"
-                aria-pressed={stage === i}
-                onClick={() => setStage(i)}
-                className={stage === i ? "is-active" : ""}
-              >
-                <item.icon size={21} />
-                <span>{item.name}</span>
-                <small>0{i + 1}</small>
-              </button>
-            ))}
-          </div>
-          <div className="pf-stage-detail" aria-live="polite">
-            <span className="pf-stage-number">0{stage + 1}</span>
-            <div>
-              <h2>{stages[stage].title}</h2>
-              <p>{stages[stage].body}</p>
-            </div>
-            <ArrowUpRight className="pf-stage-arrow" />
-          </div>
-        </div>
-        <div className="pf-scroll-note">
-          <span>SCROLL TO EXPLORE</span>
-          <ArrowDown size={14} />
-          <span>01 — 05</span>
-        </div>
+        <a href="#about" className="intro-scroll" aria-label="소개로 내려가기">
+          <ChevronDown size={25} />
+        </a>
       </section>
-      <section id="about" className="pf-about pf-container pf-section">
-        <motion.div {...reveal} className="pf-section-heading">
-          <p className="pf-eyebrow">01 / ABOUT ME</p>
-          <h2>
-            작동하게 만들고,
-            <br />
-            <span>계속 작동하게 만듭니다.</span>
-          </h2>
-        </motion.div>
-        <motion.div {...reveal} className="pf-about-body">
-          <div className="pf-about-intro">
-            <span className="pf-monogram">
-              GH<span>↗</span>
+      <section id="about" className="intro-about content-container">
+        <motion.div {...reveal}>
+          <h2 aria-label={sentence}>
+            <span aria-hidden="true">
+              {reduceMotion ? sentence : sentence.slice(0, typed)}
+              <i className="typing-cursor" />
             </span>
-            <p>{DATA.description}</p>
-          </div>
-          <div className="pf-about-summary">
+          </h2>
+          <p>{DATA.description}</p>
+          <div className="about-summary">
             <Markdown>{DATA.summary}</Markdown>
           </div>
-          <div className="pf-principles">
-            <span>
-              01 <b>Build</b> API와 데이터 흐름
-            </span>
-            <span>
-              02 <b>Connect</b> 서비스와 시스템 연결
-            </span>
-            <span>
-              03 <b>Operate</b> 배포와 복구, 운영
-            </span>
-          </div>
         </motion.div>
       </section>
-      <section id="skills" className="pf-container pf-section pf-skills">
-        <motion.div {...reveal} className="pf-section-heading">
-          <p className="pf-eyebrow">02 / MY TOOLKIT</p>
-          <h2>
-            문제에 맞는 도구를
-            <br />
-            <span>선택합니다.</span>
-          </h2>
-          <p className="pf-section-desc">
-            기술을 누르면 관련 프로젝트로 연결됩니다.
-          </p>
-        </motion.div>
-        <div className="pf-skill-groups">
-          {DATA.skills.map((group, i) => (
-            <div key={group.category} className="pf-skill-row">
-              <div>
-                <span className="pf-eyebrow">0{i + 1}</span>
-                <h3>{group.category}</h3>
-              </div>
-              <div>
+      <section
+        id="skills"
+        className="skills-section content-container section-space"
+      >
+        <motion.h2 {...reveal} className="section-title">
+          Skills
+        </motion.h2>
+        <div className="skill-columns">
+          {DATA.skills.map((group) => (
+            <div className="skill-column" key={group.category}>
+              <h3>{group.category}</h3>
+              <ul>
                 {group.items.map((skill) => (
-                  <button
-                    key={skill}
-                    aria-pressed={filter === skill}
-                    onClick={() => chooseSkill(skill)}
-                  >
-                    {skill}
-                    <ArrowUpRight size={14} />
-                  </button>
+                  <li key={skill}>
+                    <button
+                      onClick={() => chooseSkill(skill)}
+                      aria-pressed={filter === skill}
+                      title={`${skill} 관련 프로젝트 보기`}
+                    >
+                      <SkillIcon name={skill} />
+                      <span>{skill}</span>
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           ))}
         </div>
       </section>
-      <section id="projects" className="pf-work pf-section">
-        <div className="pf-container">
-          <motion.div {...reveal} className="pf-work-heading">
-            <div>
-              <p className="pf-eyebrow">03 / SELECTED WORK</p>
-              <h2>
-                직접 만든 것들<span className="pf-blue">.</span>
-              </h2>
-            </div>
-            <p>
-              각 프로젝트에서 맡았던 역할과
-              <br />
-              해결한 문제를 소개합니다.
-            </p>
-          </motion.div>
-          {filter && (
-            <div className="pf-filter-status" aria-live="polite">
-              <span>
-                {filter}를 사용한 프로젝트 · {visibleProjects.length}개
-              </span>
-              <button onClick={() => setFilter(null)}>필터 해제 ×</button>
-            </div>
-          )}
-          <div
-            className="pf-project-tabs"
-            role="group"
-            aria-label="프로젝트 선택"
-          >
-            {visibleProjects.map((item) => (
-              <button
-                key={item.slug}
-                aria-pressed={selected === item.slug}
-                onClick={() => setSelected(item.slug)}
-                className={selected === item.slug ? "is-active" : ""}
-              >
-                <span>0{DATA.projects.indexOf(item) + 1}</span>
-                {item.title}
-                <ArrowUpRight size={19} />
-              </button>
-            ))}
+      <section
+        id="projects"
+        className="projects-section content-container section-space"
+      >
+        <motion.h2 {...reveal} className="section-title">
+          Projects
+        </motion.h2>
+        {filter && (
+          <div className="project-filter" aria-live="polite">
+            <span>
+              {filter} · {projects.length}개 프로젝트
+            </span>
+            <button onClick={() => setFilter(null)}>전체 보기 ×</button>
           </div>
-          {visibleProjects.length === 0 ? (
-            <div className="pf-empty">
-            이 기술이 명시된 프로젝트가 없습니다. 다른 기술을 선택해 살펴보세요.
-              <button onClick={() => setFilter(null)}>
-                모든 프로젝트 보기 ↗
-              </button>
-            </div>
-          ) : (
-            <motion.article
-              key={project.slug}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: reduceMotion ? 0 : 0.3 }}
-              className={`pf-project pf-project-${project.slug}`}
-            >
-              <Link
-                href={`/projects/${project.slug}`}
-                className="pf-project-visual"
-                aria-label={`${project.title} 프로젝트 상세 보기`}
-              >
-                <div className="pf-project-visual-top">
-                  <span>{project.role}</span>
-                  <ArrowUpRight size={22} />
-                </div>
-                <div className="pf-project-images">
-                  {project.brief.layout === "phones" ? (
-                    project.brief.images
-                      .slice(0, 3)
-                      .map((image, i) => (
-                        <img
-                          key={image.src}
-                          src={asset(image.src)}
-                          alt={image.alt}
-                          loading="lazy"
-                          className={`pf-phone pf-phone-${i}`}
+        )}
+        <div className="project-stack">
+          {projects.map((project) => {
+            const open = expanded.includes(project.slug);
+            return (
+              <article className="project-card" key={project.slug}>
+                <div className="project-card-main">
+                  <div className="project-card-copy">
+                    <h3>
+                      {project.title}
+                      <span> — {project.tagline}</span>
+                    </h3>
+                    <p className="project-date">{project.dates}</p>
+                    <div className="project-labels">
+                      <span># {project.role}</span>
+                      <span># {project.team} 팀 프로젝트</span>
+                    </div>
+                    <p className="project-short">{project.brief.roles[0]}</p>
+                    <div className="project-tools">
+                      {project.technologies.slice(0, 5).join(" · ")}
+                    </div>
+                    <div className="project-actions">
+                      <button
+                        onClick={() => toggleProject(project.slug)}
+                        aria-expanded={open}
+                        aria-controls={`detail-${project.slug}`}
+                      >
+                        {open ? "접기" : "자세히 보기"}
+                        <ChevronDown
+                          size={16}
+                          className={open ? "is-rotated" : ""}
                         />
-                      ))
-                  ) : (
+                      </button>
+                      <Link href={`/projects/${project.slug}`}>
+                        프로젝트 페이지 <ArrowUpRight size={15} />
+                      </Link>
+                    </div>
+                  </div>
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className={`project-card-image project-image-${project.brief.layout}`}
+                    aria-label={`${project.title} 상세 페이지`}
+                  >
                     <img
                       src={asset(project.brief.cover)}
-                      alt={project.tagline}
+                      alt={`${project.title} 서비스 화면`}
                       loading="lazy"
-                      className="pf-desktop-image"
                     />
-                  )}
+                    {project.brief.layout === "phones" && (
+                      <img
+                        src={asset(project.brief.images[1].src)}
+                        alt={project.brief.images[1].alt}
+                        loading="lazy"
+                      />
+                    )}
+                  </Link>
                 </div>
-                <span className="pf-visual-caption">
-                  {project.title.toUpperCase()} / {project.dates}
-                </span>
-              </Link>
-              <div className="pf-project-copy">
-                <p className="pf-eyebrow">
-                  {project.dates} · {project.team} 팀 프로젝트
-                </p>
-                <h3>{project.title}</h3>
-                <p className="pf-project-tagline">{project.tagline}</p>
-                <p className="pf-project-overview">{project.brief.overview}</p>
-                <div className="pf-tech-tags">
-                  {project.technologies.map((tech) => (
-                    <span key={tech}>{tech}</span>
-                  ))}
-                </div>
-                <div className="pf-project-stats">
-                  {project.brief.stats.slice(0, 2).map((stat) => (
-                    <div key={stat.label}>
-                      <strong>{stat.value}</strong>
-                      <span>{stat.label}</span>
-                    </div>
-                  ))}
-                </div>
-                <Link
-                  className="pf-primary-link"
-                  href={`/projects/${project.slug}`}
+                <div
+                  id={`detail-${project.slug}`}
+                  hidden={!open}
+                  className="project-card-details"
                 >
-                  역할과 문제 해결 과정 보기 <ArrowUpRight size={18} />
-                </Link>
-              </div>
-            </motion.article>
-          )}
+                  <p className="project-overview">{project.brief.overview}</p>
+                  <div className="project-detail-stats">
+                    {project.brief.stats.map((stat) => (
+                      <div key={stat.label}>
+                        <strong>{stat.value}</strong>
+                        <span>{stat.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <h4>담당한 일</h4>
+                  <ul>
+                    {project.brief.roles.map((role) => (
+                      <li key={role}>{role}</li>
+                    ))}
+                  </ul>
+                  <h4>문제 해결</h4>
+                  <div className="project-cases">
+                    {project.brief.cases.map((item) => (
+                      <div key={item.title}>
+                        <h5>{item.title}</h5>
+                        <p>
+                          <b>문제</b>
+                          {item.problem}
+                        </p>
+                        <p>
+                          <b>해결</b>
+                          {item.solution}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <Link
+                    className="detail-page-link"
+                    href={`/projects/${project.slug}`}
+                  >
+                    전체 내용과 화면 보기 <ArrowUpRight size={16} />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
+        {projects.length === 0 && (
+          <div className="projects-empty">
+            <p>이 기술이 명시된 프로젝트가 없습니다.</p>
+            <button onClick={() => setFilter(null)}>모든 프로젝트 보기</button>
+          </div>
+        )}
       </section>
-      <section id="education" className="pf-container pf-section pf-education">
-        <motion.div {...reveal}>
-          <p className="pf-eyebrow">04 / EDUCATION</p>
-          <h2>
-            배우고, 만들고,
-            <br />
-            <span>다시 배웁니다.</span>
-          </h2>
-        </motion.div>
-        <div>
+      <section
+        id="education"
+        className="education-section content-container section-space"
+      >
+        <motion.h2 {...reveal} className="section-title">
+          Education
+        </motion.h2>
+        <div className="education-list">
           {DATA.education.map((item) => (
-            <div className="pf-education-row" key={item.school}>
-              <span>{item.period || "EDUCATION"}</span>
-              <h3>{item.school}</h3>
-              {item.degree && <p>{item.degree}</p>}
+            <div className="education-item" key={item.school}>
+              <span className="education-icon">
+                <GraduationCap size={28} />
+              </span>
+              <div>
+                <h3>{item.school}</h3>
+                {item.period && (
+                  <p className="education-period">{item.period}</p>
+                )}
+                {item.degree && <p>{item.degree}</p>}
+              </div>
             </div>
           ))}
         </div>
       </section>
-      <section id="contact" className="pf-contact">
-        <div className="pf-container">
-          <p className="pf-eyebrow">05 / WHAT’S NEXT?</p>
-          <h2>
-            다음 이야기를
-            <br />
-            함께 만들어가요<span>↗</span>
-          </h2>
-          <div className="pf-contact-bottom">
-            <a href={`mailto:${DATA.contact.email}`}>
-              {DATA.contact.email}
-              <ArrowUpRight />
-            </a>
-            <button onClick={copyEmail} aria-label="이메일 주소 복사">
-              {copied ? <Check size={18} /> : <Copy size={18} />}
-              <span aria-live="polite">
-                {copied ? "복사했어요" : "이메일 복사"}
-              </span>
+      <footer id="contact" className="portfolio-footer">
+        <div className="content-container">
+          <p>© {new Date().getFullYear()} GEUNHWA. All rights reserved.</p>
+          <div className="footer-contact">
+            <SocialLinks />
+            <a href={`mailto:${DATA.contact.email}`}>{DATA.contact.email}</a>
+            <button onClick={copyEmail} aria-label="이메일 복사">
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+              <span aria-live="polite">{copied ? "복사했어요" : "복사"}</span>
             </button>
-            <a
-              href={DATA.contact.social.GitHub.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub <ArrowUpRight size={18} />
-            </a>
-            <Link href="/print">
-              PDF / 이력서 <ArrowUpRight size={18} />
-            </Link>
           </div>
-          <footer>
-            <span>© {new Date().getFullYear()} GEUNHWA LEE</span>
-            <a href="#hero">BACK TO TOP ↑</a>
-            <span>BUILT WITH PURPOSE.</span>
-          </footer>
         </div>
-      </section>
+      </footer>
     </main>
   );
 }
