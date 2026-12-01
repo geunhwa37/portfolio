@@ -181,11 +181,46 @@ export default function Page() {
           </div>
         </motion.div>
       </section>
+      <section id="skills" className="pf-container pf-section pf-skills">
+        <motion.div {...reveal} className="pf-section-heading">
+          <p className="pf-eyebrow">02 / MY TOOLKIT</p>
+          <h2>
+            문제에 맞는 도구를
+            <br />
+            <span>선택합니다.</span>
+          </h2>
+          <p className="pf-section-desc">
+            기술을 누르면 관련 프로젝트로 연결됩니다.
+          </p>
+        </motion.div>
+        <div className="pf-skill-groups">
+          {DATA.skills.map((group, i) => (
+            <div key={group.category} className="pf-skill-row">
+              <div>
+                <span className="pf-eyebrow">0{i + 1}</span>
+                <h3>{group.category}</h3>
+              </div>
+              <div>
+                {group.items.map((skill) => (
+                  <button
+                    key={skill}
+                    aria-pressed={filter === skill}
+                    onClick={() => chooseSkill(skill)}
+                  >
+                    {skill}
+                    <ArrowUpRight size={14} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
       <section id="projects" className="pf-work pf-section">
         <div className="pf-container">
           <motion.div {...reveal} className="pf-work-heading">
             <div>
-              <p className="pf-eyebrow">02 / SELECTED WORK</p>
+              <p className="pf-eyebrow">03 / SELECTED WORK</p>
               <h2>
                 직접 만든 것들<span className="pf-blue">.</span>
               </h2>
@@ -301,41 +336,6 @@ export default function Page() {
               </div>
             </motion.article>
           )}
-        </div>
-      </section>
-      <section id="skills" className="pf-container pf-section pf-skills">
-        <motion.div {...reveal} className="pf-section-heading">
-          <p className="pf-eyebrow">03 / MY TOOLKIT</p>
-          <h2>
-            문제에 맞는 도구를
-            <br />
-            <span>선택합니다.</span>
-          </h2>
-          <p className="pf-section-desc">
-            기술을 누르면 관련 프로젝트로 연결됩니다.
-          </p>
-        </motion.div>
-        <div className="pf-skill-groups">
-          {DATA.skills.map((group, i) => (
-            <div key={group.category} className="pf-skill-row">
-              <div>
-                <span className="pf-eyebrow">0{i + 1}</span>
-                <h3>{group.category}</h3>
-              </div>
-              <div>
-                {group.items.map((skill) => (
-                  <button
-                    key={skill}
-                    aria-pressed={filter === skill}
-                    onClick={() => chooseSkill(skill)}
-                  >
-                    {skill}
-                    <ArrowUpRight size={14} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
         </div>
       </section>
       <section id="education" className="pf-container pf-section pf-education">

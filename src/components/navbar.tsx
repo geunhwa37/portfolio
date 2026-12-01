@@ -6,8 +6,8 @@ import { ArrowUpRight, Menu, X, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 const sections = [
   ["about", "About"],
-  ["projects", "Work"],
   ["skills", "Skills"],
+  ["projects", "Work"],
   ["contact", "Contact"],
 ];
 export default function Navbar() {
