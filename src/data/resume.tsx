@@ -416,7 +416,7 @@ const projects: Project[] = [
     ],
     brief: {
       overview:
-        "아파트 단지를 자율 순찰하는 로봇과 관리자용 관제 웹입니다. Frontend · Backend · IoT · AI 네 파트 중 백엔드에서, 로봇과 서버가 만나는 MQTT·REST 구간을 맡았습니다.",
+        "아파트 단지를 자율 순찰하며 이상 상황을 탐지하는 로봇과 관리자용 관제 서비스입니다. 관리자는 웹에서 순찰을 제어하고, 로봇의 위치·상태와 탐지 이벤트를 실시간으로 확인합니다.",
       cover: "/projects/roki/zone-editor-desktop.png",
       layout: "side",
       images: [
@@ -435,7 +435,7 @@ const projects: Project[] = [
         "START_PATROL 발행 (서버 → MQTT)",
         "ACK 수신 (로봇 → 서버)",
         "위치 · 상태 수신 (MQTT → DB)",
-        "도착지 도달 시 자동 종료",
+        "도착지 도달 → 정지 요청 → 성공 ACK 후 완료",
       ],
       roles: [
         "로봇 · 이벤트 · 순찰 REST API",
@@ -443,27 +443,141 @@ const projects: Project[] = [
         "MQTT 명령 발행과 위치·상태·ACK 수신 처리",
         "불법 주차 SMS 알림 (커밋 후 비동기 발송)",
       ],
+      scope: [
+        {
+          area: "로봇 연동",
+          description:
+            "MQTT로 순찰 명령을 전달하고 위치·상태·ACK를 처리해, 로봇의 동작을 서버 상태와 실시간 관제에 연결했습니다.",
+        },
+        {
+          area: "순찰·탐지 API",
+          description:
+            "순찰 시작·종료와 이력 조회, 응급·일괄·차량 탐지 이벤트 접수 API를 구현했습니다.",
+        },
+        {
+          area: "인증·접근 제어",
+          description:
+            "관리자는 JWT의 소속 단지 정보로 접근 범위를 확인하고, 로봇 요청은 별도 서비스 토큰으로 인증했습니다.",
+        },
+        {
+          area: "입주민 알림",
+          description:
+            "불법 주차 판정에 따른 알림을 저장한 뒤, 커밋 이후 별도 워커에서 SMS를 발송하도록 구성했습니다.",
+        },
+      ],
+      technologyUsage: [
+        {
+          tools: "Java · Spring Boot",
+          purpose: "관제 REST API와 순찰·탐지 이벤트의 상태 전이 처리",
+        },
+        {
+          tools: "MQTT · SSE",
+          purpose:
+            "서버와 로봇 사이의 명령·텔레메트리 교환, 관제 화면 실시간 갱신",
+        },
+        {
+          tools: "JPA · MySQL · Flyway",
+          purpose: "로봇·순찰·이벤트 이력 저장과 데이터베이스 스키마 관리",
+        },
+        {
+          tools: "Spring Security · JWT",
+          purpose: "관리자와 로봇 인증 분리, 관리자 소속 단지에 따른 접근 제어",
+        },
+      ],
       cases: [
         {
-          title: "브로커가 꺼져 있으면 서버 전체가 뜨지 않는다",
+          title: "정지 요청과 실제 순찰 완료를 구분하기",
           problem:
-            "MQTT 최초 연결에 실패하면 예외가 나면서 애플리케이션 전체가 기동에 실패했습니다.",
+            "서버가 정지 명령을 보냈다는 사실만으로 로봇이 멈췄다고 판단할 수 없습니다. 도착지에 닿자마자 완료 처리하면 로봇의 실제 동작과 순찰 이력이 어긋날 수 있습니다.",
           solution:
-            "연결에 실패해도 부팅은 계속하고, 백그라운드에서 10초마다 다시 연결하도록 바꿨습니다.",
+            "도착 시 순찰을 정지 요청 상태로 두고, 해당 로봇과 commandId가 일치하는 성공 ACK를 받은 뒤 완료를 확정했습니다. 명령 정보를 먼저 커밋한 다음 MQTT로 발행해 빠르게 도착한 ACK가 저장된 명령을 찾을 수 있게 했습니다.",
+          result:
+            "자동 종료와 수동 중지를 실제 정지 응답에 맞춰 처리하고, 완료 확정 후 요약 생성을 요청하도록 연결했습니다. ACK 실패 시에는 완료로 확정하지 않고 재시도 가능한 상태를 유지합니다.",
+          flow: [
+            "도착 감지",
+            "정지 요청 저장·커밋",
+            "STOP 발행",
+            "성공 ACK 확인",
+            "완료 확정",
+          ],
+          references: [
+            {
+              label: "순찰 명령·트랜잭션 처리",
+              url: "https://lab.ssafy.com/s15-webmobile3-sub1/S15P11E103/-/blob/master/backend/src/main/java/com/oneloop/patrol/service/PatrolCommandService.java",
+            },
+            {
+              label: "ACK 상태 전이",
+              url: "https://lab.ssafy.com/s15-webmobile3-sub1/S15P11E103/-/blob/master/backend/src/main/java/com/oneloop/patrol/service/PatrolCommandAckService.java",
+            },
+          ],
         },
         {
-          title: "관리자가 누르지 않으면 순찰이 끝나지 않는다",
+          title: "탐지 이벤트 저장과 문자 발송의 처리 경계 분리",
           problem:
-            "순찰이 끝난 시점은 로봇만 알아, 사람이 종료를 누르지 않으면 이력이 열린 채 남았습니다.",
+            "불법 주차 이벤트를 저장하는 트랜잭션 안에서 문자를 보내면, 저장이 취소돼도 문자는 발송될 수 있습니다. 외부 문자 API의 지연이나 실패가 이벤트 저장에 영향을 주지 않도록 처리 경계를 나눌 필요가 있었습니다.",
           solution:
-            "로봇의 위치 메시지를 받을 때마다 도착지 도달을 확인해 순찰을 자동으로 종료합니다.",
+            "탐지 이벤트와 발송 대기 알림을 같은 트랜잭션에서 저장하고, 커밋 이후 별도 비동기 워커에서 SMS를 발송했습니다. 발송 결과는 별도 트랜잭션으로 기록하고, 성공한 경우에만 탐지 이벤트의 처리 완료 이력을 남겼습니다.",
+          result:
+            "저장이 확정된 알림에 대해서만 발송을 시도하고, 문자 API 호출 중 오류가 나면 이벤트 이력은 유지한 채 발송 실패를 기록하도록 구성했습니다. 발송 성공 여부와 이벤트 처리 상태를 연결해 관리자가 결과를 확인할 수 있게 했습니다.",
+          flow: [
+            "이벤트·알림 저장",
+            "트랜잭션 커밋",
+            "비동기 SMS 발송",
+            "성공·실패 기록",
+          ],
+          references: [
+            {
+              label: "알림 저장·발송 요청",
+              url: "https://lab.ssafy.com/s15-webmobile3-sub1/S15P11E103/-/blob/master/backend/src/main/java/com/oneloop/notification/service/NotificationService.java",
+            },
+            {
+              label: "커밋 이후 비동기 실행",
+              url: "https://lab.ssafy.com/s15-webmobile3-sub1/S15P11E103/-/blob/master/backend/src/main/java/com/oneloop/notification/event/NotificationRequestedEventListener.java",
+            },
+            {
+              label: "발송 결과·처리 이력 기록",
+              url: "https://lab.ssafy.com/s15-webmobile3-sub1/S15P11E103/-/blob/master/backend/src/main/java/com/oneloop/notification/service/NotificationStatusService.java",
+            },
+          ],
+        },
+      ],
+      operations: [
+        {
+          title: "통신이 끊긴 순찰의 상태 처리",
+          description:
+            "상태 heartbeat가 제한 시간을 넘기면 로봇을 OFFLINE, 순찰을 FAILED로 처리합니다. 재연결 후에도 주행 중이면 정지 명령을 다시 보내도록 구성했습니다.",
         },
         {
-          title: "요청마다 회원을 조회해 소속 단지를 알아낸다",
-          problem:
-            "로봇 관리 API가 요청마다 회원을 DB에서 조회해 소속 단지를 확인했습니다.",
-          solution:
-            "JWT에 단지 ID를 담아 인증 정보에서 바로 꺼내 쓰고, 로봇은 별도 서비스 토큰으로 인증을 분리했습니다.",
+          title: "MQTT 최초 연결 실패·재연결 대응",
+          description:
+            "브로커에 처음 연결하지 못해도 서버 기동을 이어가고, 10초마다 연결을 재시도합니다. 연결 복구 시 위치·상태·ACK 토픽을 다시 구독합니다.",
+        },
+        {
+          title: "로봇 메시지 검증",
+          description:
+            "스키마 버전과 필수 필드, MQTT 토픽과 payload의 로봇 식별자를 검증합니다. ACK는 저장된 명령과 로봇이 일치할 때 처리합니다.",
+        },
+      ],
+      reflection: {
+        result:
+          "관제 웹의 요청을 로봇 명령으로 전달하고, 로봇의 위치·상태·탐지 결과를 다시 관제와 이력으로 연결하는 백엔드를 구현했습니다.",
+        learning:
+          "로봇 연동에서는 명령 발행과 실제 동작 완료가 서로 다른 시점이라는 점을 배웠습니다. ACK와 트랜잭션 경계를 기준으로 서버가 확정할 수 있는 상태를 구분하는 데 집중했습니다.",
+        improvement:
+          "명령 발행과 DB 저장 사이의 장애 구간을 더 줄이기 위해 Outbox 방식을 검토하고, 메시지 지연·중복·유실을 재현하는 통합 검증을 보강하고 싶습니다.",
+      },
+      references: [
+        {
+          label: "프로젝트 README",
+          url: "https://lab.ssafy.com/s15-webmobile3-sub1/S15P11E103/-/blob/master/README.md",
+        },
+        {
+          label: "백엔드 구조·처리 흐름",
+          url: "https://lab.ssafy.com/s15-webmobile3-sub1/S15P11E103/-/blob/master/backend/README.md",
+        },
+        {
+          label: "즉시 ACK·동시 순찰 요청 테스트 코드",
+          url: "https://lab.ssafy.com/s15-webmobile3-sub1/S15P11E103/-/blob/master/backend/src/test/java/com/oneloop/patrol/service/PatrolCommandTransactionIntegrationTest.java",
         },
       ],
     },

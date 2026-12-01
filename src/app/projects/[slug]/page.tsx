@@ -2,6 +2,7 @@ import { DATA } from "@/data/resume";
 import { ProjectMedia } from "@/components/project-media";
 import { RunwayDetail } from "@/components/runway-detail";
 import { StarlightDetail } from "@/components/starlight-detail";
+import { RokiDetail } from "@/components/roki-detail";
 import { asset } from "@/lib/base-path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -90,6 +91,9 @@ export default async function ProjectPage({
     return (
       <StarlightDetail project={project} previous={previous} next={next} />
     );
+  }
+  if (project.slug === "roki") {
+    return <RokiDetail project={project} previous={previous} next={next} />;
   }
 
   return (
