@@ -40,6 +40,29 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   return <h2 className="text-lg font-bold">{children}</h2>;
 }
 
+function ReferenceLinks({
+  links,
+}: {
+  links: readonly { label: string; url: string }[];
+}) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {links.map((link) => (
+        <li key={link.url}>
+          <a
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex rounded-md border border-border px-3 py-1.5 text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-2"
+          >
+            {link.label} ↗
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function ProjectPage({
   params,
 }: {
@@ -109,6 +132,7 @@ export default async function ProjectPage({
         <p className="leading-relaxed text-muted-foreground text-pretty">
           {brief.overview}
         </p>
+        {brief.references && <ReferenceLinks links={brief.references} />}
       </section>
 
       <section className="flex flex-col gap-3">
@@ -126,16 +150,34 @@ export default async function ProjectPage({
       </section>
 
       <section className="flex flex-col gap-3">
-        <SectionTitle>수행 역할</SectionTitle>
-        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-muted-foreground marker:text-border">
-          {brief.roles.map((role) => (
-            <li key={role}>{role}</li>
-          ))}
-        </ul>
+        <SectionTitle>
+          {brief.scope ? "내 담당 범위" : "수행 역할"}
+        </SectionTitle>
+        {brief.scope ? (
+          <dl className="divide-y divide-border rounded-xl border border-border">
+            {brief.scope.map((item) => (
+              <div
+                key={item.area}
+                className="grid gap-2 p-4 sm:grid-cols-[7rem_1fr]"
+              >
+                <dt className="text-sm font-semibold">{item.area}</dt>
+                <dd className="text-sm leading-relaxed text-muted-foreground">
+                  {item.description}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-muted-foreground marker:text-border">
+            {brief.roles.map((role) => (
+              <li key={role}>{role}</li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="flex flex-col gap-3">
-        <SectionTitle>문제 해결 사례</SectionTitle>
+        <SectionTitle>핵심 문제 해결 사례</SectionTitle>
         <ol className="flex flex-col gap-3">
           {brief.cases.map((item, caseIndex) => (
             <li
@@ -148,16 +190,103 @@ export default async function ProjectPage({
                 </span>
                 {item.title}
               </h3>
-              <dl className="grid grid-cols-[2.5rem_1fr] gap-x-2 gap-y-1.5 text-sm leading-relaxed">
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm leading-relaxed sm:grid-cols-[4.5rem_1fr]">
                 <dt className="font-semibold text-muted-foreground">문제</dt>
                 <dd className="text-muted-foreground">{item.problem}</dd>
-                <dt className="font-semibold">해결</dt>
-                <dd>{item.solution}</dd>
+                {item.decision && (
+                  <>
+                    <dt className="mt-3 font-semibold">설계 이유</dt>
+                    <dd className="sm:mt-3">{item.decision}</dd>
+                  </>
+                )}
+                <dt className="mt-3 font-semibold">구현</dt>
+                <dd className="flex flex-col gap-4 sm:mt-3">
+                  <p>{item.solution}</p>
+                  {item.flow && (
+                    <ol
+                      aria-label={`${item.title} 흐름`}
+                      className="flex flex-col gap-2 rounded-lg bg-muted/60 p-3 sm:flex-row sm:flex-wrap"
+                    >
+                      {item.flow.map((step, i) => (
+                        <li
+                          key={step}
+                          className="flex items-start gap-2 text-xs leading-relaxed"
+                        >
+                          <span className="font-mono text-muted-foreground">
+                            0{i + 1}
+                          </span>
+                          <span>{step}</span>
+                          {i < item.flow!.length - 1 && (
+                            <span
+                              aria-hidden="true"
+                              className="hidden text-muted-foreground sm:inline"
+                            >
+                              →
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {item.steps && (
+                    <ul className="flex list-disc flex-col gap-2 pl-4 text-muted-foreground">
+                      {item.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ul>
+                  )}
+                </dd>
+                {item.result && (
+                  <>
+                    <dt className="mt-3 font-semibold">구현 결과</dt>
+                    <dd className="sm:mt-3">{item.result}</dd>
+                  </>
+                )}
+                {item.verification && (
+                  <>
+                    <dt className="mt-3 font-semibold">검증 근거</dt>
+                    <dd className="text-muted-foreground sm:mt-3">
+                      {item.verification}
+                    </dd>
+                  </>
+                )}
+                {item.limitation && (
+                  <>
+                    <dt className="mt-3 font-semibold">한계</dt>
+                    <dd className="text-muted-foreground sm:mt-3">
+                      {item.limitation}
+                    </dd>
+                  </>
+                )}
               </dl>
+              {item.references && (
+                <div className="mt-3 border-t border-border pt-3">
+                  <ReferenceLinks links={item.references} />
+                </div>
+              )}
             </li>
           ))}
         </ol>
       </section>
+
+      {brief.operations && (
+        <section className="flex flex-col gap-3">
+          <SectionTitle>백업 · 모니터링 운영 구성</SectionTitle>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {brief.operations.map((item) => (
+              <article
+                key={item.title}
+                className="rounded-xl border border-border p-4"
+              >
+                <h3 className="mb-2 text-sm font-semibold">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {item.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <nav
         className="flex flex-col justify-between gap-3 sm:flex-row"

@@ -36,7 +36,21 @@ type Project = {
     stats: readonly { value: string; label: string }[];
     flow?: readonly string[];
     roles: readonly string[];
-    cases: readonly { title: string; problem: string; solution: string }[];
+    scope?: readonly { area: string; description: string }[];
+    operations?: readonly { title: string; description: string }[];
+    references?: readonly { label: string; url: string }[];
+    cases: readonly {
+      title: string;
+      problem: string;
+      solution: string;
+      decision?: string;
+      steps?: readonly string[];
+      flow?: readonly string[];
+      result?: string;
+      verification?: string;
+      limitation?: string;
+      references?: readonly { label: string; url: string }[];
+    }[];
   };
 };
 
@@ -79,7 +93,7 @@ const projects: Project[] = [
     video: "/projects/runway/film.mp4",
     brief: {
       overview:
-        "코스 추천과 심박 예측으로 페이스를 안내하는 모바일·워치 러닝 서비스입니다. 언어와 빌드 도구가 다른 다섯 영역(백엔드·모바일·워치·AI·Route)을 EC2 한 대에서 Docker Compose로 운영했고, 그 기반 전체를 맡았습니다.",
+        "거리·목표 시간·선호 환경에 맞는 코스를 고르고, 코스 경사와 예상 심박을 바탕으로 구간별 페이스를 안내하는 모바일·워치 러닝 서비스입니다. 휴대폰은 러닝 경로와 기록을 관리하고, Galaxy Watch는 심박·케이던스 측정과 진동·음성 코칭을 제공합니다. 7인 팀에서 인프라와 CI/CD를 담당해 다섯 개발 영역의 검사를 Jenkins로 통합하고, EC2에서 실행되는 서버 서비스의 배포·상태 확인·실패 시 복구와 백업·모니터링 환경을 구성했습니다.",
       cover: "/projects/runway/recommended-course.png",
       layout: "phones",
       images: [
@@ -95,45 +109,149 @@ const projects: Project[] = [
         { src: "/projects/runway/group-run.png", alt: "그룹런 화면" },
       ],
       stats: [
-        { value: "5개", label: "CI/CD 대상 영역" },
+        { value: "5개", label: "CI 검사 대상 영역" },
         { value: "4개", label: "전용 빌드 에이전트" },
-        { value: "31건", label: "인프라 커밋 (팀 내 최다)" },
+        { value: "3개", label: "서버 서비스 (백엔드 · AI · Route)" },
       ],
       flow: [
         "MR 생성",
         "변경 영역 판별",
-        "영역별 검사",
+        "영역별 테스트 · 빌드",
         "master 병합",
-        "이미지 빌드 · 교체",
-        "readiness 검사 (실패 시 이전 이미지로 복구)",
+        "서버 이미지 배포 / 모바일 · 워치 APK 보관",
+        "서버 상태 검사 (실패 시 이전 버전 복구)",
       ],
       roles: [
-        "다섯 영역의 Jenkins CI/CD 파이프라인 구축",
+        "백엔드 · 모바일 · 워치 · AI · Route 변경 영역별 Jenkins CI 구성",
+        "모바일 · 워치 APK 빌드와 배포용 산출물 관리",
         "배포 전후 상태 검사와 실패 시 자동 복구",
         "DB·업로드 파일 암호화 백업과 복원 검증",
         "Prometheus · Grafana · Loki 모니터링 구성",
       ],
+      scope: [
+        {
+          area: "CI",
+          description:
+            "다섯 영역의 변경 파일 판별, 영역별 테스트·빌드, GitLab MR 결과 연동",
+        },
+        {
+          area: "서버 배포",
+          description:
+            "EC2 · Docker Compose 기반 백엔드·AI·Route 실행 및 서비스별 상태 검사·복구",
+        },
+        {
+          area: "모바일 · 워치",
+          description:
+            "전용 에이전트에서 앱 검사·APK 빌드, master 배포용 산출물 보관",
+        },
+        {
+          area: "운영",
+          description:
+            "DB·업로드 파일 암호화 백업과 격리 복원 검사, 지표·로그 수집 환경 구성",
+        },
+      ],
+      references: [
+        {
+          label: "서비스 README",
+          url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/README.md",
+        },
+        {
+          label: "인프라 운영 README",
+          url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/README.md",
+        },
+      ],
       cases: [
         {
-          title: "영역이 다섯 개인 저장소의 CI",
+          title: "서로 다른 다섯 개발 영역을 변경 범위에 맞게 검사하기",
           problem:
-            "영역마다 빌드 도구가 달라 에이전트 하나에서는 버전이 충돌하고, MR마다 전부 검사하면 팀 전체가 기다려야 했습니다.",
+            "한 저장소 안에 백엔드·모바일·워치·AI·Route가 함께 있어 빌드 도구와 검사 방법이 달랐습니다. 모든 MR에서 전체를 검사하면 변경과 무관한 작업까지 실행되고, 영역별 결과를 구분하기도 어려웠습니다.",
+          decision:
+            "검사 환경은 영역별 전용 에이전트로 분리하고, 실행 여부는 변경 파일로 결정했습니다. 다만 공통 Jenkins 설정이나 앱 공통 서명처럼 여러 영역에 영향을 주는 변경은 관련 영역을 함께 검사하도록 했습니다.",
           solution:
-            "영역별 전용 빌드 에이전트를 분리하고, 변경된 영역만 검사해 GitLab MR에 영역별 결과가 보이게 했습니다.",
+            "변경 영역을 판별하는 통합 Jenkins CI를 구성했습니다. MR 코드와 대상 브랜치를 합친 상태로 필요한 영역을 검사하고, 통합 결과와 영역별 결과를 GitLab에 전달합니다.",
+          flow: [
+            "MR · 대상 브랜치 확인",
+            "변경 파일로 검사 대상 판별",
+            "전용 에이전트에서 테스트 · 빌드",
+            "영역별 결과를 GitLab MR에 전달",
+          ],
+          steps: [
+            "백엔드·모바일·워치·AI 전용 에이전트 네 개를 구성했습니다. Route는 AI 에이전트를 공유합니다.",
+            "모바일 테스트 파일만 바뀌면 타입·린트·전체 테스트를 실행하고, JS·TS 소스 변경은 JS 번들까지 검사합니다. 네이티브·의존성·빌드 설정 변경에는 APK 빌드를 포함합니다.",
+            "선택된 영역은 에이전트가 허용하는 범위에서 병렬로 검사합니다. 같은 노드를 공유하는 AI·Route는 순서대로 실행합니다.",
+            "대기 중 같은 MR에 새 커밋이 올라오면 이전 커밋 검사를 중단하고, JUnit 실패도 해당 영역의 MR 상태에 반영합니다.",
+          ],
+          result:
+            "변경과 관련된 검사만 실행하면서 어떤 영역에서 실패했는지 MR에서 구분할 수 있도록 했습니다. 앱 변경도 종류에 맞춰 APK 빌드 여부를 결정하도록 구성했습니다.",
+          verification:
+            "통합 Jenkinsfile의 변경 분기와 영역별 결과 처리를 확인할 수 있습니다. 모바일·워치·Route CI 동작을 검사하는 저장소 테스트를 함께 구성했습니다.",
+          references: [
+            {
+              label: "통합 MR 파이프라인",
+              url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/jenkins/Jenkinsfile.ci",
+            },
+            {
+              label: "CI 검증 코드",
+              url: "https://lab.ssafy.com/s15-final/S15P31E105/-/tree/master/infra/jenkins/tests",
+            },
+          ],
         },
         {
-          title: "실패하면 되돌릴 곳이 없는 배포",
+          title: "상태 검사에 실패한 배포를 이전 버전으로 복구하기",
           problem:
-            "서버가 한 대라 새 버전이 기동에 실패하면 그대로 서비스 중단이었습니다.",
+            "EC2 한 대에서 서비스를 운영하므로 새 컨테이너가 실행됐다는 사실만으로 배포 성공을 판단할 수 없었습니다. 잘못된 이미지, 기동 실패, 준비되지 않은 API를 배포 과정에서 감지하고 이전 버전으로 복구할 경로가 필요했습니다.",
+          decision:
+            "새 버전 교체 전후와 복구 후에 서비스 상태를 확인하도록 했습니다. 특히 AI는 이미지와 모델·설정이 함께 맞아야 동작하므로 복구 단위를 이미지 하나로 한정하지 않았습니다.",
           solution:
-            "교체 전후로 readiness를 검사하고, 통과하지 못하면 이전 이미지로 자동 복구합니다. AI 서비스는 이미지·모델·설정을 한 묶음으로 되돌립니다.",
+            "배포 전 기존 이미지와 실행 정보를 확보하고, 새 버전 교체 후 이미지 ID·컨테이너 상태·서비스 준비 상태를 검사합니다. 검사 실패나 배포 중단 시 이전 버전으로 복구하고 복구한 서비스도 다시 검사합니다.",
+          flow: [
+            "배포 전 검사 · 이전 버전 확보",
+            "새 이미지로 서비스 교체",
+            "이미지 · 실행 상태 · readiness 확인",
+            "성공 시 버전 기록 / 실패 시 이전 버전 복구",
+          ],
+          steps: [
+            "백엔드는 readiness의 200/UP 응답과 업무 HTTP 서버 응답을 함께 확인합니다. 검사 중 컨테이너가 재시작되면 이전 프로세스의 응답으로 통과하지 않도록 시작 시각도 비교합니다.",
+            "AI는 이전 이미지·모델 파일·체크섬·공개 실행 설정을 함께 보존해 복구합니다.",
+            "Route는 준비 상태 응답뿐 아니라 샘플 코스 추천 요청의 결과까지 검사합니다.",
+            "배포 스크립트의 종료·중단 경로에 복구 처리를 연결하고, 복구 실패는 성공으로 기록하지 않도록 했습니다.",
+          ],
+          result:
+            "서비스별 배포 성공 기준과 실패 시 복구 경로를 코드로 명시했습니다. 이미지 교체 이후 실제 준비 상태를 확인하고, 이전 버전 복구까지 배포 흐름에 포함했습니다.",
+          verification:
+            "백엔드·AI 배포 테스트에서 새 버전 기동 실패, 이미지 불일치, 이전 버전 복구, 복구 자체의 실패 등을 재현하도록 구성했습니다. 테스트 코드는 Docker 동작을 모의하므로 실제 운영 장애 기록과는 구분합니다.",
+          limitation:
+            "단일 서버에서 서비스를 교체하는 방식이며, 이미지 복구는 DB 마이그레이션을 되돌리지 않습니다. 스키마 변경은 이전 애플리케이션 버전과의 호환성을 따로 고려해야 합니다.",
+          references: [
+            {
+              label: "백엔드 배포 · 복구",
+              url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/backend/deploy.sh",
+            },
+            {
+              label: "서비스 상태 검사",
+              url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/backend/check.sh",
+            },
+            {
+              label: "백엔드 배포 테스트",
+              url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/backend/tests/test_deploy.py",
+            },
+            {
+              label: "AI 배포 테스트",
+              url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/ai/tests/test_deploy.py",
+            },
+          ],
+        },
+      ],
+      operations: [
+        {
+          title: "암호화 백업과 격리 복원 검사",
+          description:
+            "DB·업로드 이미지를 매일 GPG로 암호화해 백업하고 보관 정책을 적용했습니다. 임시 PostgreSQL 컨테이너에서 복원과 앱 역할·PostGIS·Flyway 정보를 검사하도록 구성했습니다. Jenkins 설정도 별도 백업하며, DB와 이미지 파일 백업이 동일 시점을 보장하는 것은 아닙니다.",
         },
         {
-          title: "복원해 본 적 없는 백업",
-          problem:
-            "백업 파일이 쌓여 있어도 실제로 복원되는지는 필요한 순간에야 알 수 있었습니다.",
-          solution:
-            "매일 GPG로 암호화해 백업하고, 임시 컨테이너에 실제로 복원해 보는 검증 스크립트를 함께 만들었습니다.",
+          title: "운영 지표와 로그 수집",
+          description:
+            "Prometheus·Grafana로 컨테이너 CPU·메모리 등 지표를 확인하고, Alloy·Loki로 가공된 로그를 수집하도록 구성했습니다. 요청·응답 원문 대신 요청 방식·상태 코드와 경고 등급·로거 이름을 남기도록 수집 범위를 제한했습니다.",
         },
       ],
     },
