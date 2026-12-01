@@ -1,5 +1,6 @@
 import { DATA } from "@/data/resume";
 import { ProjectMedia } from "@/components/project-media";
+import { RunwayDetail } from "@/components/runway-detail";
 import { asset } from "@/lib/base-path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -80,6 +81,10 @@ export default async function ProjectPage({
   const previous = index > 0 ? DATA.projects[index - 1] : null;
   const next =
     index < DATA.projects.length - 1 ? DATA.projects[index + 1] : null;
+
+  if (project.slug === "runway") {
+    return <RunwayDetail project={project} next={next} />;
+  }
 
   return (
     <main className="flex flex-col gap-10">

@@ -37,6 +37,8 @@ type Project = {
     flow?: readonly string[];
     roles: readonly string[];
     scope?: readonly { area: string; description: string }[];
+    technologyUsage?: readonly { tools: string; purpose: string }[];
+    reflection?: { result: string; learning: string; improvement: string };
     operations?: readonly { title: string; description: string }[];
     references?: readonly { label: string; url: string }[];
     cases: readonly {
@@ -93,7 +95,7 @@ const projects: Project[] = [
     video: "/projects/runway/film.mp4",
     brief: {
       overview:
-        "거리·목표 시간·선호 환경에 맞는 코스를 고르고, 코스 경사와 예상 심박을 바탕으로 구간별 페이스를 안내하는 모바일·워치 러닝 서비스입니다. 휴대폰은 러닝 경로와 기록을 관리하고, Galaxy Watch는 심박·케이던스 측정과 진동·음성 코칭을 제공합니다. 7인 팀에서 인프라와 CI/CD를 담당해 다섯 개발 영역의 검사를 Jenkins로 통합하고, EC2에서 실행되는 서버 서비스의 배포·상태 확인·실패 시 복구와 백업·모니터링 환경을 구성했습니다.",
+        "코스 경사와 예상 심박을 바탕으로 구간별 페이스를 안내하는 모바일·워치 러닝 서비스입니다. 휴대폰에서 러닝을 계획하고 기록하며, Galaxy Watch로 운동 중 페이스와 진동·음성 코칭을 확인할 수 있습니다.",
       cover: "/projects/runway/recommended-course.png",
       layout: "phones",
       images: [
@@ -160,84 +162,60 @@ const projects: Project[] = [
           url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/README.md",
         },
       ],
+      technologyUsage: [
+        {
+          tools: "Jenkins · GitLab",
+          purpose: "변경 영역별 검사와 MR 결과 연동",
+        },
+        {
+          tools: "EC2 · Docker Compose · Nginx",
+          purpose: "서버 서비스 실행과 배포·복구",
+        },
+        {
+          tools: "PostgreSQL/PostGIS · Redis",
+          purpose: "데이터 서비스 실행 환경과 영속화 구성",
+        },
+        {
+          tools: "Prometheus · Grafana · Alloy · Loki",
+          purpose: "운영 지표와 가공된 로그 수집",
+        },
+      ],
       cases: [
         {
-          title: "서로 다른 다섯 개발 영역을 변경 범위에 맞게 검사하기",
+          title: "변경 범위에 맞춰 실행하는 통합 CI",
           problem:
-            "한 저장소 안에 백엔드·모바일·워치·AI·Route가 함께 있어 빌드 도구와 검사 방법이 달랐습니다. 모든 MR에서 전체를 검사하면 변경과 무관한 작업까지 실행되고, 영역별 결과를 구분하기도 어려웠습니다.",
-          decision:
-            "검사 환경은 영역별 전용 에이전트로 분리하고, 실행 여부는 변경 파일로 결정했습니다. 다만 공통 Jenkins 설정이나 앱 공통 서명처럼 여러 영역에 영향을 주는 변경은 관련 영역을 함께 검사하도록 했습니다.",
+            "하나의 저장소에 빌드 환경이 다른 다섯 영역이 함께 있었습니다. 모든 MR에서 전체를 검사하면 변경과 무관한 빌드까지 실행하게 됩니다.",
           solution:
-            "변경 영역을 판별하는 통합 Jenkins CI를 구성했습니다. MR 코드와 대상 브랜치를 합친 상태로 필요한 영역을 검사하고, 통합 결과와 영역별 결과를 GitLab에 전달합니다.",
-          flow: [
-            "MR · 대상 브랜치 확인",
-            "변경 파일로 검사 대상 판별",
-            "전용 에이전트에서 테스트 · 빌드",
-            "영역별 결과를 GitLab MR에 전달",
-          ],
-          steps: [
-            "백엔드·모바일·워치·AI 전용 에이전트 네 개를 구성했습니다. Route는 AI 에이전트를 공유합니다.",
-            "모바일 테스트 파일만 바뀌면 타입·린트·전체 테스트를 실행하고, JS·TS 소스 변경은 JS 번들까지 검사합니다. 네이티브·의존성·빌드 설정 변경에는 APK 빌드를 포함합니다.",
-            "선택된 영역은 에이전트가 허용하는 범위에서 병렬로 검사합니다. 같은 노드를 공유하는 AI·Route는 순서대로 실행합니다.",
-            "대기 중 같은 MR에 새 커밋이 올라오면 이전 커밋 검사를 중단하고, JUnit 실패도 해당 영역의 MR 상태에 반영합니다.",
-          ],
+            "영역별 전용 에이전트를 구성하고, 변경 파일에 따라 검사 대상을 선택했습니다. 모바일은 변경 종류에 따라 테스트·JS 번들·APK 빌드를 구분하고, 공통 설정 변경은 관련 영역을 함께 검사하도록 했습니다.",
           result:
-            "변경과 관련된 검사만 실행하면서 어떤 영역에서 실패했는지 MR에서 구분할 수 있도록 했습니다. 앱 변경도 종류에 맞춰 APK 빌드 여부를 결정하도록 구성했습니다.",
-          verification:
-            "통합 Jenkinsfile의 변경 분기와 영역별 결과 처리를 확인할 수 있습니다. 모바일·워치·Route CI 동작을 검사하는 저장소 테스트를 함께 구성했습니다.",
+            "필요한 검사를 선택하면서도 공통 변경의 영향을 확인할 수 있도록 구성했습니다. 검사 결과는 GitLab MR에 영역별로 표시해 실패 지점을 구분할 수 있게 했습니다.",
           references: [
             {
-              label: "통합 MR 파이프라인",
+              label: "통합 CI 코드",
               url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/jenkins/Jenkinsfile.ci",
             },
             {
-              label: "CI 검증 코드",
+              label: "CI 테스트",
               url: "https://lab.ssafy.com/s15-final/S15P31E105/-/tree/master/infra/jenkins/tests",
             },
           ],
         },
         {
-          title: "상태 검사에 실패한 배포를 이전 버전으로 복구하기",
+          title: "상태 검사와 이전 버전 복구를 포함한 배포",
           problem:
-            "EC2 한 대에서 서비스를 운영하므로 새 컨테이너가 실행됐다는 사실만으로 배포 성공을 판단할 수 없었습니다. 잘못된 이미지, 기동 실패, 준비되지 않은 API를 배포 과정에서 감지하고 이전 버전으로 복구할 경로가 필요했습니다.",
-          decision:
-            "새 버전 교체 전후와 복구 후에 서비스 상태를 확인하도록 했습니다. 특히 AI는 이미지와 모델·설정이 함께 맞아야 동작하므로 복구 단위를 이미지 하나로 한정하지 않았습니다.",
+            "단일 EC2에서 서비스를 교체하므로 컨테이너 실행만으로 배포 성공을 판단하기 어려웠습니다. 새 버전이 준비되지 않았을 때 이전 버전으로 돌아갈 절차도 필요했습니다.",
           solution:
-            "배포 전 기존 이미지와 실행 정보를 확보하고, 새 버전 교체 후 이미지 ID·컨테이너 상태·서비스 준비 상태를 검사합니다. 검사 실패나 배포 중단 시 이전 버전으로 복구하고 복구한 서비스도 다시 검사합니다.",
-          flow: [
-            "배포 전 검사 · 이전 버전 확보",
-            "새 이미지로 서비스 교체",
-            "이미지 · 실행 상태 · readiness 확인",
-            "성공 시 버전 기록 / 실패 시 이전 버전 복구",
-          ],
-          steps: [
-            "백엔드는 readiness의 200/UP 응답과 업무 HTTP 서버 응답을 함께 확인합니다. 검사 중 컨테이너가 재시작되면 이전 프로세스의 응답으로 통과하지 않도록 시작 시각도 비교합니다.",
-            "AI는 이전 이미지·모델 파일·체크섬·공개 실행 설정을 함께 보존해 복구합니다.",
-            "Route는 준비 상태 응답뿐 아니라 샘플 코스 추천 요청의 결과까지 검사합니다.",
-            "배포 스크립트의 종료·중단 경로에 복구 처리를 연결하고, 복구 실패는 성공으로 기록하지 않도록 했습니다.",
-          ],
+            "교체 전후에 이미지와 서비스 준비 상태를 검사하고, 실패하면 이전 버전으로 복구하도록 구성했습니다. AI 서비스는 실행 이미지뿐 아니라 모델과 설정도 함께 복구하도록 관리했습니다.",
           result:
-            "서비스별 배포 성공 기준과 실패 시 복구 경로를 코드로 명시했습니다. 이미지 교체 이후 실제 준비 상태를 확인하고, 이전 버전 복구까지 배포 흐름에 포함했습니다.",
-          verification:
-            "백엔드·AI 배포 테스트에서 새 버전 기동 실패, 이미지 불일치, 이전 버전 복구, 복구 자체의 실패 등을 재현하도록 구성했습니다. 테스트 코드는 Docker 동작을 모의하므로 실제 운영 장애 기록과는 구분합니다.",
-          limitation:
-            "단일 서버에서 서비스를 교체하는 방식이며, 이미지 복구는 DB 마이그레이션을 되돌리지 않습니다. 스키마 변경은 이전 애플리케이션 버전과의 호환성을 따로 고려해야 합니다.",
+            "기동 실패·이미지 불일치·복구 실패를 재현하는 모의 테스트를 구성했습니다. 이미지 복구가 DB 마이그레이션까지 되돌리지는 않으므로, 스키마 변경의 하위 호환성은 별도로 고려해야 합니다.",
           references: [
             {
-              label: "백엔드 배포 · 복구",
+              label: "배포·복구 코드",
               url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/backend/deploy.sh",
             },
             {
-              label: "서비스 상태 검사",
-              url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/backend/check.sh",
-            },
-            {
-              label: "백엔드 배포 테스트",
+              label: "배포 테스트",
               url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/backend/tests/test_deploy.py",
-            },
-            {
-              label: "AI 배포 테스트",
-              url: "https://lab.ssafy.com/s15-final/S15P31E105/-/blob/master/infra/ai/tests/test_deploy.py",
             },
           ],
         },
@@ -246,14 +224,22 @@ const projects: Project[] = [
         {
           title: "암호화 백업과 격리 복원 검사",
           description:
-            "DB·업로드 이미지를 매일 GPG로 암호화해 백업하고 보관 정책을 적용했습니다. 임시 PostgreSQL 컨테이너에서 복원과 앱 역할·PostGIS·Flyway 정보를 검사하도록 구성했습니다. Jenkins 설정도 별도 백업하며, DB와 이미지 파일 백업이 동일 시점을 보장하는 것은 아닙니다.",
+            "DB·업로드 파일을 암호화해 백업하고, 임시 PostgreSQL 컨테이너에서 복원 상태를 검사하도록 구성했습니다. 운영 데이터와 분리된 환경에서 복원 가능성을 확인하도록 했습니다.",
         },
         {
           title: "운영 지표와 로그 수집",
           description:
-            "Prometheus·Grafana로 컨테이너 CPU·메모리 등 지표를 확인하고, Alloy·Loki로 가공된 로그를 수집하도록 구성했습니다. 요청·응답 원문 대신 요청 방식·상태 코드와 경고 등급·로거 이름을 남기도록 수집 범위를 제한했습니다.",
+            "Prometheus·Grafana로 컨테이너의 CPU·메모리 지표를 확인하고, Alloy·Loki로 로그를 수집했습니다. 요청·응답 원문 대신 상태 코드와 경고 등 필요한 항목을 추려 수집하도록 구성했습니다.",
         },
       ],
+      reflection: {
+        result:
+          "다섯 개발 영역의 CI와 서버 배포·복구를 연결하고, 백업·모니터링까지 포함한 운영 기반을 구성했습니다.",
+        learning:
+          "서비스 실행 여부에 더해, 배포 실패 후 복구와 백업 데이터 복원까지 확인 대상으로 삼았습니다.",
+        improvement:
+          "단일 서버 교체 방식의 중단 가능성과 DB 스키마 변경의 하위 호환성을 함께 고려하는 배포 전략이 다음 개선 과제입니다.",
+      },
     },
   },
   {
