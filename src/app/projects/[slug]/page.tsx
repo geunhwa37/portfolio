@@ -55,7 +55,8 @@ export default async function ProjectPage({
 
   const { brief } = project;
   const previous = index > 0 ? DATA.projects[index - 1] : null;
-  const next = index < DATA.projects.length - 1 ? DATA.projects[index + 1] : null;
+  const next =
+    index < DATA.projects.length - 1 ? DATA.projects[index + 1] : null;
 
   return (
     <main className="flex flex-col gap-10">
@@ -78,12 +79,14 @@ export default async function ProjectPage({
             { label: "기간", value: project.dates },
             { label: "인원", value: project.team },
             { label: "역할", value: project.role },
-          ].map((item) => (
-            <div key={item.label} className="flex flex-col gap-1">
-              <dt className="text-xs text-muted-foreground">{item.label}</dt>
-              <dd className="text-sm font-medium">{item.value}</dd>
-            </div>
-          ))}
+          ]
+            .filter((item) => item.value)
+            .map((item) => (
+              <div key={item.label} className="flex flex-col gap-1">
+                <dt className="text-xs text-muted-foreground">{item.label}</dt>
+                <dd className="text-sm font-medium">{item.value}</dd>
+              </div>
+            ))}
         </dl>
       </div>
 
@@ -156,7 +159,10 @@ export default async function ProjectPage({
         </ol>
       </section>
 
-      <nav className="flex flex-col justify-between gap-3 sm:flex-row" aria-label="다른 프로젝트">
+      <nav
+        className="flex flex-col justify-between gap-3 sm:flex-row"
+        aria-label="다른 프로젝트"
+      >
         {previous ? (
           <Link
             href={`/projects/${previous.slug}`}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" role="img" aria-labelledby="title desc">
+  <title id="title">의료광고 AI 모니터링</title>
+  <desc id="desc">의료광고와 콘텐츠를 STT 및 위험 요인 분석으로 처리해 AI 요약 보고서와 대시보드로 제공하는 개념도입니다. 실제 서비스 화면이 아닙니다.</desc>
+  <defs><linearGradient id="accent" x2="1" y2="1"><stop stop-color="#769ef1"/><stop offset="1" stop-color="#60c8d9"/></linearGradient></defs>
+  <rect width="1000" height="620" rx="18" fill="#edf1f7"/>
+  <g font-family="Pretendard, Malgun Gothic, sans-serif">
+    <text x="66" y="74" font-size="17" fill="#748298" letter-spacing="3">HYUNDAI MARINE · INDUSTRY PROJECT</text>
+    <text x="66" y="142" font-size="43" font-weight="700" fill="#243349">의료광고 AI 모니터링</text>
+    <text x="66" y="183" font-size="21" fill="#6c7a8d">현업의 판단 기준을 분석과 보고서로 연결합니다.</text>
+    <g fill="#fff" stroke="#d7e0ed"><rect x="66" y="246" width="244" height="188" rx="14"/><rect x="378" y="246" width="244" height="188" rx="14"/><rect x="690" y="246" width="244" height="188" rx="14"/></g>
+    <g fill="url(#accent)"><rect x="92" y="273" width="38" height="5" rx="2"/><rect x="404" y="273" width="38" height="5" rx="2"/><rect x="716" y="273" width="38" height="5" rx="2"/></g>
+    <g fill="#27374e" font-size="26" font-weight="600"><text x="92" y="331">의료광고</text><text x="92" y="365">콘텐츠</text><text x="404" y="331">STT</text><text x="404" y="365">위험 요인 분석</text><text x="716" y="331">AI 요약 보고서</text><text x="716" y="365">대시보드</text></g>
+    <g fill="#8694a8" font-size="16"><text x="92" y="404">외부 정보 확인</text><text x="404" y="404">정보 추출 · 분석</text><text x="716" y="404">심사 담당자에게 제공</text></g>
+    <g fill="none" stroke="#91a9ca" stroke-width="3"><path d="M326 340h36m-9-9 9 9-9 9"/><path d="M638 340h36m-9-9 9 9-9 9"/></g>
+    <text x="66" y="509" font-size="19" fill="#56718f">현업 인터뷰 → 중간 결과 검증 → 시장 테스트 피드백</text>
+    <text x="66" y="568" font-size="15" fill="#8590a0">서비스 분석 흐름 개념도 · 실제 서비스 화면이 아닙니다.</text>
+  </g>
+</svg>

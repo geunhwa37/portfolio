@@ -224,10 +224,14 @@ export default function Page() {
                       {project.title}
                       <span> — {project.tagline}</span>
                     </h3>
-                    <p className="project-date">{project.dates}</p>
+                    {project.dates && (
+                      <p className="project-date">{project.dates}</p>
+                    )}
                     <div className="project-labels">
                       <span># {project.role}</span>
-                      <span># {project.team} 팀 프로젝트</span>
+                      {project.team && (
+                        <span># {project.team} 팀 프로젝트</span>
+                      )}
                     </div>
                     <p className="project-short">{project.brief.roles[0]}</p>
                     <div className="project-tools">
@@ -257,7 +261,7 @@ export default function Page() {
                   >
                     <img
                       src={asset(project.brief.cover)}
-                      alt={`${project.title} 서비스 화면`}
+                      alt={project.brief.images[0].alt}
                       loading="lazy"
                     />
                     {project.brief.layout === "phones" && (

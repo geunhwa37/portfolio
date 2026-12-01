@@ -16,7 +16,7 @@ export function ProjectList() {
             <div className="relative aspect-[2/1] border-b border-border bg-muted">
               <img
                 src={asset(project.brief.cover)}
-                alt={`${project.title} 화면`}
+                alt={project.brief.images[0].alt}
                 className="absolute inset-0 size-full object-cover object-top"
               />
             </div>
@@ -25,7 +25,7 @@ export function ProjectList() {
               <p className="text-sm text-muted-foreground">{project.tagline}</p>
               <p className="mt-auto pt-3 text-sm font-medium">{project.role}</p>
               <p className="text-xs tabular-nums text-muted-foreground">
-                {project.dates} · {project.team}
+                {[project.dates, project.team].filter(Boolean).join(" · ")}
               </p>
             </div>
           </Link>

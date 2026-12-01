@@ -47,12 +47,16 @@ function ProjectPage({ project, index }: { project: Project; index: number }) {
             { label: "기간", value: project.dates },
             { label: "인원", value: project.team },
             { label: "역할", value: project.role },
-          ].map((item) => (
-            <div key={item.label} className="flex flex-col gap-0.5">
-              <dt className="text-[0.7rem] text-muted-foreground">{item.label}</dt>
-              <dd className="text-sm font-semibold">{item.value}</dd>
-            </div>
-          ))}
+          ]
+            .filter((item) => item.value)
+            .map((item) => (
+              <div key={item.label} className="flex flex-col gap-0.5">
+                <dt className="text-[0.7rem] text-muted-foreground">
+                  {item.label}
+                </dt>
+                <dd className="text-sm font-semibold">{item.value}</dd>
+              </div>
+            ))}
         </dl>
       </header>
 
@@ -160,8 +164,8 @@ export default function PrintPage() {
   return (
     <main className="flex flex-col">
       <p className="print:hidden mb-8 rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
-        PDF 저장용 페이지입니다. <kbd className="font-mono">Ctrl + P</kbd>를 누르고
-        대상을 &quot;PDF로 저장&quot;으로 선택하세요.
+        PDF 저장용 페이지입니다. <kbd className="font-mono">Ctrl + P</kbd>를
+        누르고 대상을 &quot;PDF로 저장&quot;으로 선택하세요.
       </p>
 
       <section className="flex flex-col gap-6">
@@ -200,7 +204,9 @@ export default function PrintPage() {
               components={{
                 // 문서 안에서는 이동할 수 없으므로 내부 링크는 글자만 남깁니다.
                 a: ({ children }) => (
-                  <span className="font-medium text-foreground">{children}</span>
+                  <span className="font-medium text-foreground">
+                    {children}
+                  </span>
                 ),
               }}
             >
@@ -220,7 +226,7 @@ export default function PrintPage() {
                 <div className="relative aspect-[2/1] border-b border-border bg-muted">
                   <img
                     src={asset(project.brief.cover)}
-                    alt={`${project.title} 화면`}
+                    alt={project.brief.images[0].alt}
                     className="absolute inset-0 size-full object-cover object-top"
                   />
                 </div>
@@ -231,10 +237,14 @@ export default function PrintPage() {
                     </span>
                     {project.title}
                   </p>
-                  <p className="text-xs text-muted-foreground">{project.tagline}</p>
-                  <p className="mt-auto pt-2 text-xs font-medium">{project.role}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {project.tagline}
+                  </p>
+                  <p className="mt-auto pt-2 text-xs font-medium">
+                    {project.role}
+                  </p>
                   <p className="text-xs text-muted-foreground tabular-nums">
-                    {project.dates} · {project.team}
+                    {[project.dates, project.team].filter(Boolean).join(" · ")}
                   </p>
                 </div>
               </li>
@@ -246,8 +256,13 @@ export default function PrintPage() {
           <Label>Skills</Label>
           <dl className="flex flex-col divide-y divide-border rounded-xl border border-border">
             {DATA.skills.map((group) => (
-              <div key={group.category} className="flex gap-4 px-3 py-1.5 text-sm">
-                <dt className="w-24 flex-none font-semibold">{group.category}</dt>
+              <div
+                key={group.category}
+                className="flex gap-4 px-3 py-1.5 text-sm"
+              >
+                <dt className="w-24 flex-none font-semibold">
+                  {group.category}
+                </dt>
                 <dd className="flex-1 text-muted-foreground">
                   {group.items.join(" · ")}
                 </dd>
