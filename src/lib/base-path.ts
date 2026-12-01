@@ -1,5 +1,5 @@
 /**
- * 사이트가 도메인 최상위가 아닌 하위 경로(예: /portpolio)에 배포될 때 붙는 경로.
+ * 사이트가 도메인 최상위가 아닌 하위 경로(예: /portfolio)에 배포될 때 붙는 경로.
  * 배포 워크플로가 NEXT_PUBLIC_BASE_PATH 로 넣어 주고, 로컬에서는 빈 값입니다.
  */
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
