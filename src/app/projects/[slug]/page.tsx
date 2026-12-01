@@ -1,6 +1,7 @@
 import { DATA } from "@/data/resume";
 import { ProjectMedia } from "@/components/project-media";
 import { RunwayDetail } from "@/components/runway-detail";
+import { StarlightDetail } from "@/components/starlight-detail";
 import { asset } from "@/lib/base-path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -84,6 +85,11 @@ export default async function ProjectPage({
 
   if (project.slug === "runway") {
     return <RunwayDetail project={project} next={next} />;
+  }
+  if (project.slug === "starlight-news") {
+    return (
+      <StarlightDetail project={project} previous={previous} next={next} />
+    );
   }
 
   return (

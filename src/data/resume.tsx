@@ -259,7 +259,7 @@ const projects: Project[] = [
     ],
     brief: {
       overview:
-        "여러 언론사의 기사를 사건 단위로 묶어 지식 그래프로 탐색하는 뉴스 서비스입니다. Spring Boot · FastAPI · AI Worker 세 부분 중, 그래프 적재와 추천 계산을 담당하는 FastAPI 서비스를 처음부터 만들었습니다.",
+        "여러 언론사의 기사를 사건 단위로 통합하고, 사건·인물·기관 사이의 관계를 그래프로 탐색하는 뉴스 서비스입니다. 사용자의 읽기·탐색 기록을 개인 지식 그래프로 축적하고 관심 뉴스를 추천합니다.",
       cover: "/projects/starlight/today-trends.png",
       layout: "wide",
       images: [
@@ -268,8 +268,8 @@ const projects: Project[] = [
           alt: "오늘의 트렌드 그래프 화면",
         },
         {
-          src: "/projects/starlight/presentation-kg-merge.png",
-          alt: "같은 사건을 하나로 합치는 과정 (팀 발표 자료)",
+          src: "/projects/starlight/service-home.png",
+          alt: "별빛뉴스 서비스 홈 화면",
         },
       ],
       stats: [
@@ -278,34 +278,123 @@ const projects: Project[] = [
         { value: "11개", label: "매주 평가하는 가중치 조합" },
       ],
       roles: [
-        "AI 분석 결과를 Neo4j 지식 그래프로 적재",
-        "콘텐츠 기반 + 협업 필터링 개인화 추천",
-        "주간 추천 가중치 재튜닝 평가 (NDCG@10)",
-        "사용자 행동 그래프 동기화 API",
+        "기사 입력부터 AI 분석·사건 통합·Neo4j 적재까지 분석 파이프라인 구축",
+        "콘텐츠·협업 필터링 개인화 추천 구현",
+        "소비 이력 기반 Holdout 평가와 가중치 재튜닝",
+        "사용자 관심·열람 이력의 그래프 동기화",
+      ],
+      scope: [
+        {
+          area: "분석 파이프라인",
+          description:
+            "기사 분석 요청부터 AI 추론 결과 검증·변환·적재까지 처리 흐름 구성",
+        },
+        {
+          area: "지식 그래프",
+          description:
+            "동일 사건 병합, 관련 사건의 Story 구성, 기사 단위 트랜잭션 처리",
+        },
+        {
+          area: "개인화 추천",
+          description:
+            "콘텐츠·협업 필터링 결합, 관심 분야·최근성·읽기 이력 반영",
+        },
+        {
+          area: "추천 평가",
+          description: "소비 이력 기반 Holdout 평가와 가중치 재튜닝",
+        },
+      ],
+      technologyUsage: [
+        {
+          tools: "Python · FastAPI",
+          purpose: "분석 파이프라인과 그래프·추천 API",
+        },
+        {
+          tools: "Neo4j · Cypher",
+          purpose: "뉴스 지식 그래프와 사용자 행동 관계 저장",
+        },
+        { tools: "Vector Index", purpose: "유사 사건 검색과 콘텐츠 기반 추천" },
+        { tools: "pytest", purpose: "사건 병합·추천 계산·예외 처리 검증" },
+      ],
+      references: [
+        {
+          label: "GitLab README",
+          url: "https://lab.ssafy.com/s15-bigdata-recom-sub1/S15P21E206/-/blob/master/README.md",
+        },
+        {
+          label: "분석 파이프라인 코드",
+          url: "https://lab.ssafy.com/s15-bigdata-recom-sub1/S15P21E206/-/blob/master/backend/fastapi/app/articles/service.py",
+        },
+        {
+          label: "추천 평가 코드",
+          url: "https://lab.ssafy.com/s15-bigdata-recom-sub1/S15P21E206/-/blob/master/backend/fastapi/app/recommendations/service.py",
+        },
       ],
       cases: [
         {
-          title: "같은 사건이 기사 수만큼 생긴다",
+          title: "기사 분석 결과를 공용 지식 그래프로 연결하기",
           problem:
-            "AI가 기사마다 뽑은 사건을 그대로 넣으면 중복이 생기고, 벡터 인덱스는 커밋 전 데이터를 보지 못해 한 기사 안에서도 중복됐습니다.",
+            "AI가 추출한 그래프는 기사 내부의 정보였습니다. 여러 기사에서 같은 사건이 반복되거나, 표현이 비슷한 다른 사건이 섞일 수 있어 분석 결과를 그대로 저장하기 어려웠습니다.",
           solution:
-            "벡터 유사도와 행위자·대상 충돌 검사로 기존 사건에 병합하고, 같은 트랜잭션의 새 사건은 메모리에서 직접 비교했습니다.",
+            "AI 분석 결과를 서비스 스키마에 맞춰 검증·변환하고, 벡터 유사도와 사건의 주체·대상을 비교해 기존 Event와 병합했습니다. 같은 트랜잭션에서 생성된 Event는 메모리 후보 목록에서 직접 비교했습니다. 기사 전체의 적재는 하나의 트랜잭션으로 묶었습니다.",
+          result:
+            "기사별 분석 결과를 공용 그래프로 연결하는 처리 흐름을 구성했습니다. 동일 사건의 중복 생성과 잘못된 병합을 제어하고, 적재 중 실패하면 해당 기사의 변경을 취소해 부분 그래프가 남지 않게 했습니다.",
+          references: [
+            {
+              label: "사건 병합 코드",
+              url: "https://lab.ssafy.com/s15-bigdata-recom-sub1/S15P21E206/-/blob/master/backend/fastapi/app/articles/repository.py",
+            },
+            {
+              label: "사건 병합 테스트",
+              url: "https://lab.ssafy.com/s15-bigdata-recom-sub1/S15P21E206/-/blob/master/backend/fastapi/tests/articles/test_merge_event_node.py",
+            },
+          ],
         },
         {
-          title: "재시도할 때마다 AI 추론이 다시 돈다",
+          title: "사용자 행동에 맞춰 추천을 계산하고 평가하기",
           problem:
-            "응답이 유실되어 재요청이 오면 건당 수 초에서 수십 초가 걸리는 CPU 추론을 처음부터 다시 했습니다.",
+            "사용자가 읽은 내용과 비슷한 뉴스만 추천하면 관심 범위가 좁아질 수 있습니다. 콘텐츠·협업 추천을 결합하더라도 초기 가중치가 적절한지 확인할 기준이 필요했습니다.",
           solution:
-            "Neo4j에 이미 적재된 결과가 있으면 그대로 돌려주고 추론을 건너뜁니다.",
-        },
-        {
-          title: "처음 정한 값에 고정된 추천 가중치",
-          problem:
-            "콘텐츠 0.7 : 협업 0.3은 시작값일 뿐, 기록이 쌓인 뒤에도 맞는 비율인지 확인할 방법이 없었습니다.",
-          solution:
-            "매주 최근 20%를 정답으로 숨겨 11개 조합의 NDCG@10을 비교합니다. 평가는 트랜잭션 롤백으로 끝내 운영 데이터를 건드리지 않습니다.",
+            "읽은 Event의 임베딩으로 사용자 취향을 계산하고, 유사한 사용자의 소비 이력을 결합했습니다. 최근 이력 일부를 정답으로 숨겨 11개 가중치 조합을 NDCG@10으로 평가했습니다. 평가에 사용한 이력은 종료 시 롤백하고, 데이터가 부족하면 기존 가중치를 유지하도록 구성했습니다.",
+          result:
+            "추천 계산부터 가중치 평가·조정까지 이어지는 체계를 구현했습니다. 평가 절차의 동작과 예외 상황을 테스트했으며, 실제 추천 품질의 개선 폭은 이용 기록을 통한 추가 검증이 필요합니다.",
+          references: [
+            {
+              label: "추천·평가 코드",
+              url: "https://lab.ssafy.com/s15-bigdata-recom-sub1/S15P21E206/-/blob/master/backend/fastapi/app/recommendations/service.py",
+            },
+            {
+              label: "추천 평가 테스트",
+              url: "https://lab.ssafy.com/s15-bigdata-recom-sub1/S15P21E206/-/blob/master/backend/fastapi/tests/recommendations/test_retune.py",
+            },
+          ],
         },
       ],
+      operations: [
+        {
+          title: "재요청 처리",
+          description:
+            "분석이 완료된 기사는 저장된 결과를 반환해 AI 재추론을 생략했습니다.",
+        },
+        {
+          title: "신규 사용자 대응",
+          description:
+            "소비 이력이 없으면 관심 분야의 인기·최신 사건을 기준으로 추천했습니다.",
+        },
+        {
+          title: "반복 노출 제어",
+          description:
+            "같은 Story의 후보를 정리하되, 추천 수가 부족하면 기존 후보를 활용하도록 구성했습니다.",
+        },
+      ],
+      reflection: {
+        result:
+          "기사 분석 파이프라인과 지식 그래프 적재, 사용자 행동 기반 추천을 하나의 서비스 흐름으로 연결했습니다.",
+        learning:
+          "유사도 점수만으로 사건의 동일성을 판단하기보다 주체·대상과 트랜잭션의 가시성을 함께 고려했습니다. 추천에서는 계산 로직과 평가 절차를 구분하고, 데이터 부족이나 평가 실패 시 기존 설정을 유지하는 기준을 마련했습니다.",
+        improvement:
+          "실제 기사와 이용 기록을 바탕으로 사건 병합의 정확도와 추천 품질을 측정해 판단 기준을 보완하고 싶습니다.",
+      },
     },
   },
   {
