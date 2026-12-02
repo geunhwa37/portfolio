@@ -1,0 +1,36 @@
+.showcase {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 34px 22px;
+  border: 1px solid #d7e9eb;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 90% 0, #bce9e577, transparent 65%), linear-gradient(145deg, #eef8fa, #e5eff8 70%, #e9f4f1);
+}
+.heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 24px; }
+.eyebrow { color: #234e5d; font-size: 18px; font-weight: 700; letter-spacing: -.4px; }
+.description { color: #6d8b95; font-size: 12px; }
+.browser { position: relative; overflow: hidden; width: 100%; border: 1px solid #ffffff; border-radius: 10px; background: #fff; box-shadow: 0 18px 40px -16px #355e7c50, 0 2px 5px #274b6310; }
+.toolbar { height: 30px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-bottom: 1px solid #e7edf1; background: #fbfcfd; color: #8c9ba5; font-size: 9px; letter-spacing: .02em; }
+.dots { display: flex; gap: 4px; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: #d4dde2; }
+.dots i:first-child { background: #b9cbd2; }
+.toolbarLabel { color: #9faeb4; font-size: 8px; }
+.screen { display: block; width: 100%; height: auto; max-height: none; border-radius: 0; }
+.caption { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; margin-top: 23px; color: #64808d; font-size: 11px; }
+.caption span + span::before { content: "·"; position: relative; left: -10px; color: #9ab4bf; }
+.compact { width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.compact .browser { border-radius: 8px; transform: perspective(1000px) rotateY(-4deg) rotateZ(-1deg); }
+.compact .toolbar { height: 23px; }
+.compact .screen { border-radius: 0; max-height: none; }
+:global(.dark) .showcase:not(.compact) { background: linear-gradient(135deg, #18313a, #1d2b3f); border-color: #314954; }
+:global(.dark) .eyebrow { color: #d4edef; }
+:global(.dark) .description, :global(.dark) .caption { color: #a6c0c8; }
+@media (max-width: 640px) {
+  .showcase { padding: 19px 13px 16px; border-radius: 12px; }
+  .heading { margin-bottom: 17px; }
+  .eyebrow { font-size: 16px; }
+  .description { font-size: 10px; }
+  .caption { gap: 6px 12px; margin-top: 17px; font-size: 9px; }
+  .caption span + span::before { left: -6px; }
+  .compact { padding: 0; }
+}

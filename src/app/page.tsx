@@ -28,6 +28,8 @@ import {
 import Link from "next/link";
 import Markdown from "react-markdown";
 import { DATA } from "@/data/resume";
+import { MedicalShowcase } from "@/components/medical-showcase";
+import { ProjectAwards } from "@/components/project-awards";
 import { asset } from "@/lib/base-path";
 
 function SkillIcon({ name }: { name: string }) {
@@ -87,7 +89,6 @@ export default function Page() {
   const reduceMotion = useReducedMotion();
   const [typed, setTyped] = useState(0);
   const [filter, setFilter] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
   const sentence = "서비스가 계속 작동하는 방법을 고민합니다.";
   useEffect(() => {
@@ -119,12 +120,6 @@ export default function Page() {
       .getElementById("projects")
       ?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth" });
   };
-  const toggleProject = (slug: string) =>
-    setExpanded((items) =>
-      items.includes(slug)
-        ? items.filter((item) => item !== slug)
-        : [...items, slug],
-    );
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(DATA.contact.email);
@@ -136,12 +131,25 @@ export default function Page() {
   };
   return (
     <main className="portfolio-home">
-      <section id="hero" className="intro-hero">
-        <div className="hero-wordfield" aria-hidden="true">
-          <span>DEVELOPER</span>
-          <span>INFRA</span>
-          <span>API</span>
-          <span>BACKEND</span>
+      <section
+        id="hero"
+        className="intro-hero"
+        onPointerMove={(event) => {
+          if (reduceMotion || event.pointerType !== "mouse") return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 90;
+          const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 60;
+          event.currentTarget.style.setProperty("--glow-x", `${x}px`);
+          event.currentTarget.style.setProperty("--glow-y", `${y}px`);
+        }}
+        onPointerLeave={(event) => {
+          event.currentTarget.style.setProperty("--glow-x", "0px");
+          event.currentTarget.style.setProperty("--glow-y", "0px");
+        }}
+      >
+        <div className="hero-glow" aria-hidden="true">
+          <span className="hero-glow-blue" />
+          <span className="hero-glow-mint" />
         </div>
         <motion.div {...reveal} className="intro-identity">
           <p className="gradient-text">Backend & Infra Developer</p>
@@ -215,55 +223,40 @@ export default function Page() {
         )}
         <div className="project-stack">
           {projects.map((project) => {
-            const open = expanded.includes(project.slug);
             return (
               <article className="project-card" key={project.slug}>
+                <ProjectAwards slug={project.slug} compact />
                 <div className="project-card-main">
                   <div className="project-card-copy">
                     <h3>
                       {project.title}
-                      <span> — {project.tagline}</span>
+                      <span>{project.tagline}</span>
                     </h3>
-                    {project.dates && (
-                      <p className="project-date">{project.dates}</p>
-                    )}
-                    <div className="project-labels">
-                      <span># {project.role}</span>
-                      {project.team && (
-                        <span># {project.team} 팀 프로젝트</span>
-                      )}
-                    </div>
-                    <p className="project-short">{project.brief.roles[0]}</p>
+                    <ul className="project-meta" aria-label="기간, 담당 역할, 팀 구성">
+                      {[project.dates, project.role, project.team].filter(Boolean).map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                    <p className="project-short">{project.card.summary}</p>
                     <div className="project-tools">
-                      {project.technologies.slice(0, 5).join(" · ")}
+                      {project.card.technologies.join(" · ")}
                     </div>
                     <div className="project-actions">
-                      <button
-                        onClick={() => toggleProject(project.slug)}
-                        aria-expanded={open}
-                        aria-controls={`detail-${project.slug}`}
-                      >
-                        {open ? "접기" : "자세히 보기"}
-                        <ChevronDown
-                          size={16}
-                          className={open ? "is-rotated" : ""}
-                        />
-                      </button>
                       <Link href={`/projects/${project.slug}`}>
-                        프로젝트 페이지 <ArrowUpRight size={15} />
+                        상세 보기 <ArrowUpRight size={15} />
                       </Link>
                     </div>
                   </div>
                   <Link
                     href={`/projects/${project.slug}`}
-                    className={`project-card-image project-image-${project.brief.layout}`}
+                    className={`project-card-image project-image-${project.brief.layout} ${project.slug === "medical-monitoring" ? "project-image-medical" : ""}`}
                     aria-label={`${project.title} 상세 페이지`}
                   >
-                    <img
-                      src={asset(project.brief.cover)}
-                      alt={project.brief.images[0].alt}
-                      loading="lazy"
-                    />
+                    {project.slug === "medical-monitoring" ? (
+                      <MedicalShowcase compact />
+                    ) : (
+                      <img src={asset(project.brief.cover)} alt={project.brief.images[0].alt} loading="lazy" />
+                    )}
                     {project.brief.layout === "phones" && (
                       <img
                         src={asset(project.brief.images[1].src)}
@@ -271,49 +264,6 @@ export default function Page() {
                         loading="lazy"
                       />
                     )}
-                  </Link>
-                </div>
-                <div
-                  id={`detail-${project.slug}`}
-                  hidden={!open}
-                  className="project-card-details"
-                >
-                  <p className="project-overview">{project.brief.overview}</p>
-                  <div className="project-detail-stats">
-                    {project.brief.stats.map((stat) => (
-                      <div key={stat.label}>
-                        <strong>{stat.value}</strong>
-                        <span>{stat.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <h4>담당한 일</h4>
-                  <ul>
-                    {project.brief.roles.map((role) => (
-                      <li key={role}>{role}</li>
-                    ))}
-                  </ul>
-                  <h4>문제 해결</h4>
-                  <div className="project-cases">
-                    {project.brief.cases.map((item) => (
-                      <div key={item.title}>
-                        <h5>{item.title}</h5>
-                        <p>
-                          <b>문제</b>
-                          {item.problem}
-                        </p>
-                        <p>
-                          <b>해결</b>
-                          {item.solution}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                  <Link
-                    className="detail-page-link"
-                    href={`/projects/${project.slug}`}
-                  >
-                    전체 내용과 화면 보기 <ArrowUpRight size={16} />
                   </Link>
                 </div>
               </article>

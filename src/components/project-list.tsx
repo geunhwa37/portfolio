@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { DATA } from "@/data/resume";
+import { ProjectAwards } from "@/components/project-awards";
 import { asset } from "@/lib/base-path";
 import Link from "next/link";
 
@@ -13,7 +14,8 @@ export function ProjectList() {
             href={`/projects/${project.slug}`}
             className="flex h-full flex-col overflow-hidden rounded-xl border border-border transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <div className="relative aspect-[2/1] border-b border-border bg-muted">
+            <div className="project-list-cover relative aspect-[2/1] border-b border-border bg-muted">
+              <ProjectAwards slug={project.slug} compact />
               <img
                 src={asset(project.brief.cover)}
                 alt={project.brief.images[0].alt}

@@ -1,7 +1,9 @@
+import { PeekPickDetail } from "@/components/peek-pick-detail";
 import { DATA } from "@/data/resume";
 import { ProjectMedia } from "@/components/project-media";
 import { RunwayDetail } from "@/components/runway-detail";
 import { StarlightDetail } from "@/components/starlight-detail";
+import { MedicalDetail } from "@/components/medical-detail";
 import { RokiDetail } from "@/components/roki-detail";
 import { asset } from "@/lib/base-path";
 import type { Metadata } from "next";
@@ -91,6 +93,12 @@ export default async function ProjectPage({
     return (
       <StarlightDetail project={project} previous={previous} next={next} />
     );
+  }
+  if (project.slug === "peek-pick") {
+    return <PeekPickDetail project={project} previous={previous} next={next} />;
+  }
+  if (project.slug === "medical-monitoring") {
+    return <MedicalDetail project={project} previous={previous} next={next} />;
   }
   if (project.slug === "roki") {
     return <RokiDetail project={project} previous={previous} next={next} />;

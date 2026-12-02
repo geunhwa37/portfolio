@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { MedicalShowcase } from "@/components/medical-showcase";
 import { DATA } from "@/data/resume";
 import { asset } from "@/lib/base-path";
 
@@ -9,6 +10,8 @@ const frame = "overflow-hidden rounded-lg border border-border bg-muted";
 /** 프로젝트 대표 이미지 묶음. 상세 페이지와 PDF에서 같이 씁니다. */
 export function ProjectMedia({ project }: { project: Project }) {
   const { layout, images, flow } = project.brief;
+
+  if (project.slug === "medical-monitoring") return <MedicalShowcase />;
 
   if (layout === "phones") {
     return (

@@ -1,3 +1,4 @@
+import { ProjectAwards } from "@/components/project-awards";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -140,7 +141,10 @@ export function RunwayDetail({
           프로젝트 목록
         </Link>
         <p className="rw-kicker">MOBILE · WATCH RUNNING SERVICE</p>
-        <h1>RunWay</h1>
+        <div className="rw-title-row">
+          <h1>RunWay</h1>
+          <ProjectAwards slug={project.slug} />
+        </div>
         <p className="rw-tagline">{project.tagline}</p>
         <dl className="rw-meta">
           {[

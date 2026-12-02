@@ -1,3 +1,4 @@
+import { ProjectAwards } from "@/components/project-awards";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import {
@@ -129,7 +130,10 @@ export function StarlightDetail({
           프로젝트 목록
         </Link>
         <p className="rw-kicker">KNOWLEDGE GRAPH · NEWS RECOMMENDATION</p>
-        <h1>{project.title}</h1>
+        <div className="rw-title-row">
+          <h1>{project.title}</h1>
+          <ProjectAwards slug={project.slug} />
+        </div>
         <p className="rw-tagline">
           흩어진 뉴스를 사건의 맥락으로 연결하는 서비스
         </p>

@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -12,7 +13,40 @@ const sections = [
 ];
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("hero");
+  const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
+  useEffect(() => {
+    if (pathname !== "/") return;
+    let frame = 0;
+    const updateSection = () => {
+      frame = 0;
+      const readingLine = Math.min(window.innerHeight * 0.3, 220);
+      let active = "hero";
+      for (const [id] of sections) {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= readingLine) {
+          active = id;
+        }
+      }
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        active = "education";
+      }
+      setActiveSection(active);
+    };
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateSection);
+    };
+    scheduleUpdate();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
+  const currentSection = pathname === "/" ? activeSection : pathname.startsWith("/projects") ? "projects" : null;
   return (
     <header
       className="portfolio-header print:hidden"
@@ -30,7 +64,7 @@ export default function Navbar() {
         </Link>
         <nav aria-label="주 메뉴" className={open ? "is-open" : ""}>
           {sections.map(([id, label]) => (
-            <Link key={id} href={`/#${id}`} onClick={() => setOpen(false)}>
+            <Link key={id} href={`/#${id}`} onClick={() => setOpen(false)} aria-current={currentSection === id ? "location" : undefined}>
               {label}
             </Link>
           ))}

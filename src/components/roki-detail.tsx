@@ -1,3 +1,4 @@
+import { ProjectAwards } from "@/components/project-awards";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -113,7 +114,10 @@ export function RokiDetail({
           프로젝트 목록
         </Link>
         <p className="rw-kicker">ROBOT CONTROL · REAL-TIME MONITORING</p>
-        <h1>{project.title}</h1>
+        <div className="rw-title-row">
+          <h1>{project.title}</h1>
+          <ProjectAwards slug={project.slug} />
+        </div>
         <p className="rw-tagline">
           로봇의 순찰과 관리자의 대응을 연결하는 관제 서비스
         </p>
